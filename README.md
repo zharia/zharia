@@ -63,10 +63,10 @@ The projects below represent the principal threads of my current work. Some are 
       <p><sub>Mojo · terminal systems · rendering · type systems · developer tools</sub></p>
     </td>
     <td width="50%" valign="top">
-      <h3><a href="https://github.com/zharia/shmipc-spec">Shared-memory IPC</a></h3>
-      <p><em>Making process boundaries less expensive.</em></p>
-      Exploration of high-performance inter-process communication through shared memory, explicit synchronisation, lifecycle management and recovery paths. A useful counterpoint to network-first assumptions in local systems architecture.
-      <p><sub>IPC · shared memory · Linux · concurrency · protocols</sub></p>
+      <h3>Hyrx++</h3>
+      <p><em>The management and coordination layer for the Hyrx ecosystem.</em></p>
+      Extending the messaging foundation with identity, federation, relationship-aware authorisation and assignment management, alongside a native Mojo management CLI. The management interface is being brought together with MojoTUI rather than treated as an unrelated control plane.
+      <p><sub>Mojo · identity · federation · authorisation · orchestration</sub></p>
     </td>
   </tr>
 </table>
@@ -119,6 +119,20 @@ The projects below represent the principal threads of my current work. Some are 
       <p><em>From conversation to executable systems.</em></p>
       Exploring the use of AI agents as engineering collaborators: turning specifications and ontologies into implementation plans, code, tests, documentation and governed delivery workflows. The objective is not code generation for its own sake, but a more rigorous and productive software-development process.
       <p><sub>AI agents · software architecture · automation · developer experience</sub></p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h3><a href="https://github.com/zharia/sage-one-accounting-api">Netcash & financial integrations</a></h3>
+      <p><em>Making financial services programmable.</em></p>
+      Alongside accounting integrations, I am developing strongly typed payment-service integrations for the South African market, with an emphasis on explicit domain models, reliable payment workflows and production-grade engineering.
+      <p><sub>TypeScript · payments · APIs · financial automation</sub></p>
+    </td>
+    <td width="50%" valign="top">
+      <h3>Veylix</h3>
+      <p><em>An AI-assisted software factory for the real economy.</em></p>
+      Exploring a repeatable way to deliver professional websites and bespoke web applications to South African businesses: AI-assisted implementation, explicit project stages, expert review, and infrastructure designed to remain lean and maintainable.
+      <p><sub>AI-assisted engineering · web platforms · automation · South Africa</sub></p>
     </td>
   </tr>
 </table>
