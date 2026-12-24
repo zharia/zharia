@@ -83,7 +83,6 @@ function deformWing(
 ) {
   const { positions, flex, flexVelocity, spanSegments, chordSegments, side } = wing;
   const frequency = 8.5 + speedFactor * 0.7;
-  const strokeVelocity = Math.cos(phase) * frequency;
   const strokeAcceleration = -Math.sin(phase) * frequency * frequency;
   const stiffness = 48;
   const damping = 12.5;
