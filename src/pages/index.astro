@@ -156,7 +156,7 @@ const stockImage = (id, width = 900) => `https://images.unsplash.com/${id}?auto=
             code: project.code,
             category: project.category,
             description: project.description,
-            href: \`\${base}projects/\${project.slug}/\`,
+            href: `${base}projects/${project.slug}/`,
           })))}</script>
           <div class="project-gallery-layout">
             <div class="gallery-copy-panel">
@@ -165,7 +165,7 @@ const stockImage = (id, width = 900) => `https://images.unsplash.com/${id}?auto=
               <div class="gallery-category" data-gallery-category>{projects[0].category.toUpperCase()}</div>
               <h3 data-gallery-title>{projects[0].name}</h3>
               <p data-gallery-description>{projects[0].description}</p>
-              <a class="button button-primary gallery-open-link" data-gallery-link href={\`\${base}projects/\${projects[0].slug}/\`}>Enter project <span>↗</span></a>
+              <a class="button button-primary gallery-open-link" data-gallery-link href={`${base}projects/${projects[0].slug}/`}>Enter project <span>↗</span></a>
               <div class="gallery-controls">
                 <button type="button" data-gallery-previous aria-label="Previous project">←</button>
                 <button type="button" data-gallery-next aria-label="Next project">→</button>
