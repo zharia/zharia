@@ -8,15 +8,16 @@
     <img src="assets/profile-banner.svg" alt="Zharia — Beyond the obvious" width="100%" />
   </a>
 
-  <h1>Independent systems architect · Technologist · Entrepreneur</h1>
+  <h1>Technology executive · Systems architect · Venture builder</h1>
 
   <p>
-    <strong>Building foundational technology at the intersection of computation, intelligence and infrastructure.</strong>
+    <strong>Building commercially meaningful systems at the intersection of business, computation, intelligence and infrastructure.</strong>
   </p>
 
   <p>
     <a href="https://zharia.github.io/zharia/"><img src="https://img.shields.io/badge/Explore-Professional%20Portfolio-66adf6?style=flat-square&logo=astro&logoColor=07111c" alt="Explore professional portfolio"></a>
     <a href="https://github.com/zharia"><img src="https://img.shields.io/badge/GitHub-zharia-0b4587?style=flat-square&logo=github&logoColor=white" alt="GitHub"></a>
+    <a href="https://www.linkedin.com/in/craig-peacock-65501426/"><img src="https://img.shields.io/badge/LinkedIn-Profile-0b4587?style=flat-square&logo=linkedin&logoColor=white" alt="LinkedIn profile"></a>
     <img src="https://img.shields.io/badge/Location-South%20Africa-0b4587?style=flat-square" alt="South Africa">
     <img src="https://img.shields.io/badge/Approach-First%20principles-64a6f7?style=flat-square" alt="First principles">
   </p>
@@ -30,10 +31,10 @@
 
 The portfolio is the canonical, expanded presentation of my professional work and interests. It covers:
 
-- **Executive leadership & venture building** — strategy, product direction, operating models and commercial architecture.
+- **Executive leadership & venture building** — business strategy, product direction, operating models, commercial architecture and the translation of technical capability into durable economic value.
 - **Systems architecture & foundational engineering** — distributed systems, runtimes, storage, messaging, protocols and developer environments.
 - **AI, intelligence & computational life** — agentic systems, computational xenobiology, artificial life and emergent behaviour.
-- **Financial technology & digital infrastructure** — accounting, payments, ledgers, digital assets and financial integrations.
+- **Financial technology & digital infrastructure** — payment orchestration, insurance workflows, accounting, ledgers, digital assets, risk-oriented automation and financial integrations.
 - **Formal methods, law & institutional systems** — Lean, ontology, legal informatics and source-grounded formalisation.
 - **Mathematics, science & philosophical inquiry** — foundations, complexity, emergence, epistemology and metaphysics.
 
