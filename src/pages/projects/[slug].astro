@@ -15,6 +15,8 @@ const detail = projectDetails[slug];
 if (!detail) throw new Error(`Missing project introduction content for ${slug}`);
 const index = projects.findIndex((item) => item.name === project.name);
 const categoryClass = project.category.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+const caseStudySlugs = { hyrx: 'hyrxpp-sftp', run: 'orun-persistent-computing', gtca: 'gtca-compatible-agency', 'computational-xenobiology': 'chronos-aquarium', 'south-african-legal-formalisation': 'south-african-legal-formalisation' };
+const caseStudySlug = caseStudySlugs[slug];
 ---
 <!doctype html>
 <html lang="en">
@@ -70,6 +72,7 @@ const categoryClass = project.category.toLowerCase().replace(/[^a-z0-9]+/g, '-')
           <div class="project-hero-actions">
             <a class="button button-primary" href={project.url} target="_blank" rel="noreferrer">Explore project source <span>↗</span></a>
             <a class="button button-quiet" href={`${base}#work`}>All projects <span>↗</span></a>
+            {caseStudySlug && <a class="button button-quiet" href={`${base}case-studies/${caseStudySlug}/`}>Read the case study <span>↗</span></a>}
           </div>
           <div class="project-meta-strip"><span>FIELD <strong>{project.category}</strong></span><span>FOCUS <strong>{project.tags.slice(0, 3).join(' · ')}</strong></span><span>PROJECT <strong>{String(index + 1).padStart(2, '0')} / {String(projects.length).padStart(2, '0')}</strong></span></div>
         </div>
