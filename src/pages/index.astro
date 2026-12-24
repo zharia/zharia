@@ -3,6 +3,7 @@ import '../styles/global.css';
 import { profile, principles, disciplines, projects, capabilities } from '../data/profile';
 
 const categories = ['All work', ...new Set(projects.map((project) => project.category))];
+projects.forEach((project) => { project.slug = project.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, ''); });
 const featuredProjects = projects.filter((project) => project.featured);
 const base = import.meta.env.BASE_URL;
 const disciplineImages = [
@@ -62,7 +63,21 @@ const stockImage = (id, width = 900) => `https://images.unsplash.com/${id}?auto=
       <nav class="desktop-nav" aria-label="Main navigation">
         <a href="#about">Profile</a>
         <a href="#disciplines">Practice</a>
-        <a href="#work">Selected work</a>
+        <details class="nav-projects">
+          <summary>Projects <span class="nav-chevron">⌄</span></summary>
+          <div class="nav-project-panel">
+            <div class="nav-panel-heading"><span>THE WORK</span><a href="#work">View all projects ↗</a></div>
+            <div class="nav-project-list">
+              {projects.map((project, index) => (
+                <a class="nav-project-link" href={`${base}projects/${project.slug}/`}>
+                  <span class="nav-project-number">{String(index + 1).padStart(2, '0')}</span>
+                  <span class="nav-project-copy"><strong>{project.name}</strong><small>{project.category}</small></span>
+                  <span class="nav-project-arrow">↗</span>
+                </a>
+              ))}
+            </div>
+          </div>
+        </details>
         <a href="#principles">Principles</a>
       </nav>
       <div class="header-actions">
@@ -195,10 +210,10 @@ const stockImage = (id, width = 900) => `https://images.unsplash.com/${id}?auto=
               </div>
               <div class="project-card-top"><span class="project-index">{String(index + 1).padStart(2, '0')} / {project.code}</span><span class="project-arrow">↗</span></div>
               <div class="project-category">{project.category}</div>
-              <h3><a href={project.url} target="_blank" rel="noreferrer">{project.name}</a></h3>
+              <h3><a href={`${base}projects/${project.slug}/`}>{project.name}</a></h3>
               <p>{project.description}</p>
               <div class="tag-list">{project.tags.map((tag) => <span>{tag}</span>)}</div>
-              <a class="card-hit" href={project.url} target="_blank" rel="noreferrer" aria-label={`Explore ${project.name}`}></a>
+              <div class="project-card-actions"><a href={`${base}projects/${project.slug}/`}>Project overview <span>↗</span></a><a href={project.url} target="_blank" rel="noreferrer">Source <span>↗</span></a></div>
             </article>
           ))}
         </div>
@@ -284,6 +299,7 @@ const stockImage = (id, width = 900) => `https://images.unsplash.com/${id}?auto=
       nav?.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => {
         menu?.setAttribute('aria-expanded', 'false');
         nav.classList.remove('nav-open');
+        nav.querySelectorAll('details[open]').forEach((item) => item.removeAttribute('open'));
         document.body.classList.remove('menu-open');
       }));
 
