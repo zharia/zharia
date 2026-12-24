@@ -173,7 +173,20 @@ const stockImage = (id, width = 900) => `https://images.unsplash.com/${id}?auto=
               </div>
             </div>
             <div class="gallery-canvas-wrap">
-              <div class="gallery-stage" data-gallery-stage aria-label="Interactive project cover flow. Select a card, drag, or use the previous and next controls."></div>
+              <div class="gallery-stage" data-gallery-stage aria-label="Interactive project cover flow. Select a card, drag, or use the previous and next controls.">
+                {projects.map((project, index) => {
+                  const slot = index === 0 ? 0 : index === 1 ? 1 : index === projects.length - 1 ? -1 : index === 2 ? 2 : index === projects.length - 2 ? -2 : 99;
+                  return (
+                    <button type="button" class={`gallery-project-card ${slot === 0 ? 'is-current is-visible' : Math.abs(slot) <= 2 ? 'is-visible' : ''}`} data-project-index={index} data-slot={slot} aria-label={`Select project ${index + 1}: ${project.name}`} aria-pressed={slot === 0 ? 'true' : 'false'}>
+                      <span class="gallery-card-art" aria-hidden="true"><span class="gallery-card-orbit"></span><span class="gallery-card-grid"></span></span>
+                      <span class="gallery-card-index">{String(index + 1).padStart(2, '0')} / {String(projects.length).padStart(2, '0')}</span>
+                      <span class="gallery-card-name">{project.name}</span>
+                      <span class="gallery-card-category">{project.category.toUpperCase()}</span>
+                      <span class="gallery-card-mark">ZHARIA / PROJECT ARCHIVE</span>
+                    </button>
+                  );
+                })}
+              </div>
               <div class="gallery-canvas-orbit orbit-a"></div>
               <div class="gallery-canvas-orbit orbit-b"></div>
               <span class="gallery-canvas-caption">FIG. 02 — A SYSTEM OF POSSIBILITIES</span>
