@@ -124,6 +124,18 @@ const description = 'A plain-language field note on the interactive murmuration:
             <p>Real flocks do not merely react to the bird immediately beside them. Their movement has texture at several scales: broad turns, local swirls and tiny adjustments. The simulation adds a continuously changing flow field to give those scales a mathematical voice.</p>
             <p>It uses a small collection of <strong>wavelet-inspired travelling packets</strong>. Think of each packet as a soft, localised ripple moving through space. Some are broad and slow; others are smaller and quicker. Their effects overlap, reinforce or partly cancel one another.</p>
             <p>When a bird makes a meaningful turn, it can also leave a short-lived disturbance. Nearby birds encounter that moving influence through the flow field; their own local steering determines how they respond. The influence fades rather than becoming a permanent instruction.</p>
+            <div class="murm-wave-applications">
+              <span class="murm-wave-applications-label">WHY WAVELETS MATTER BEYOND THIS EXPERIMENT</span>
+              <h3>A way to see the same signal at different scales</h3>
+              <p>Wavelets are widely used in signal processing because they can reveal <strong>when</strong> a feature occurs as well as <strong>what scale</strong> it occupies. A Fourier analysis is excellent at telling us which frequencies are present across a whole signal, but it can obscure when a frequency appears or disappears. Wavelet analysis instead examines a signal with compact, shifted and stretched wave-like patterns. It can expose a brief shock, a persistent rhythm and a slower underlying movement in the same data.</p>
+              <div class="murm-wave-use-cases">
+                <div><b>MARKETS &amp; FINANCIAL TIME SERIES</b><p>Market prices and returns contain behaviour at very different horizons. Wavelet methods are used to examine short-lived price shocks alongside longer cycles, compare volatility across time scales, study changing correlations between assets, and distinguish local turbulence from slower-moving structure. Researchers also use wavelet coherence to investigate whether relationships between two financial series strengthen, weaken or shift across time and investment horizons.</p></div>
+                <div><b>SIGNAL &amp; IMAGE PROCESSING</b><p>Wavelets underpin practical techniques for denoising, compression, feature extraction and detecting abrupt changes. They are useful where a signal is not stationary — where its character changes over time — such as audio, biomedical measurements, seismic traces, communications signals and images.</p></div>
+                <div><b>THE COMMON IDEA</b><p>Do not force every phenomenon into one characteristic frequency or one observation window. Look at its structure at several scales, and preserve information about where important changes happen.</p></div>
+              </div>
+              <p class="murm-wave-caveat">A wavelet analysis does not automatically reveal a profitable trading signal or predict a market turn. Results depend on the data, the wavelet family, boundary handling and analytical choices; apparent patterns still require statistical testing and out-of-sample validation.</p>
+            </div>
+            <p>Our flock does not run a financial-style wavelet transform. We borrow the underlying design intuition — localised influences with different characteristic scales and durations — and use those influences to create a changing environment. In market analysis, the wavelet is a lens for understanding data; here, wavelet-inspired packets are part of the simulated world itself.</p>
           </div>
           <div class="murm-scale-visual" aria-label="Conceptual illustration of three overlapping scales of movement">
             <div class="scale-orbit scale-large"><span>Broad drift</span></div>
@@ -258,6 +270,15 @@ const description = 'A plain-language field note on the interactive murmuration:
   .murm-aside-note { margin:25px 0 0;padding:18px 20px;border-left:2px solid var(--blue);background:#10223555;color:#91a9bd;font-size:10px;line-height:1.8; }
   .murm-wave-section { display:grid;grid-template-columns:1.1fr .9fr;gap:8%;align-items:center;padding:145px 0;border-bottom:1px solid var(--line); }
   .murm-wave-copy h2 { margin-top:24px; }
+  .murm-wave-applications { margin:30px 0 22px;padding:25px 26px;border:1px solid #80bfff33;background:linear-gradient(135deg,#10283c99,#0a1825aa); }
+  .murm-wave-applications-label { color:var(--acid);font:8px var(--mono);letter-spacing:.12em; }
+  .murm-wave-applications h3 { margin:14px 0 12px;color:#e1edf8;font:600 21px/1.25 var(--display);letter-spacing:-.035em; }
+  .murm-wave-applications>p { color:#aabccc;font-size:11px;line-height:1.9; }
+  .murm-wave-use-cases { display:grid;gap:0;margin:20px 0;border-top:1px solid var(--line); }
+  .murm-wave-use-cases>div { padding:16px 0;border-bottom:1px solid var(--line); }
+  .murm-wave-use-cases b { color:#8fc5f7;font:8px var(--mono);letter-spacing:.1em; }
+  .murm-wave-use-cases p { margin:8px 0 0;color:var(--muted);font-size:10px;line-height:1.85; }
+  .murm-wave-applications .murm-wave-caveat { margin:18px 0 0;padding-left:14px;border-left:2px solid var(--acid);color:#91a9bd;font-size:10px; }
   .murm-scale-visual { aspect-ratio:1;position:relative;display:grid;place-items:center;max-width:440px;margin:auto;width:100%;border:1px solid var(--line);border-radius:50%;background:radial-gradient(circle,#102b43aa,transparent 70%); }
   .scale-orbit { position:absolute;display:grid;place-items:start center;border:1px solid #78b9f044;border-radius:50%; }
   .scale-orbit span { padding:4px 8px;background:#07111c;color:#8ebbe4;font:8px var(--mono);letter-spacing:.08em; }
