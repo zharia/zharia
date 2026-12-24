@@ -39,6 +39,14 @@ export const projectDetails = {
     focus: ['Spatial workspace organisation', 'Wayland and hardware-accelerated rendering', 'Persistent, isolated development contexts', 'Integration of desktop and development workflows'],
     questions: ['What should persist when a workspace is left and revisited?', 'How can spatial organisation improve context switching?', 'How should the compositor relate to isolated development environments?'],
   },
+  'ọ-run': {
+    eyebrow: 'PERSISTENT COMPUTING & OPERATING ENVIRONMENTS',
+    thesis: 'A computer should remain the same computational entity even when the physical machine hosting it changes.',
+    overview: 'Ọ̀run explores a different conception of the computer: not a device defined by one fixed collection of hardware, but a persistent computational identity with its own operating environment, state and capabilities. A compatible host supplies the resources needed to run it; it does not define what the computer is. The project is initially grounded in Redox OS and QEMU on x86-64, with the first usable path focused on a functioning guest, console access and filesystem operation.',
+    rationale: 'Conventional computing environments are often bound tightly to the machine or provider on which they happen to run. When that host becomes unavailable, changing or recovering the environment can be difficult. Ọ̀run investigates how identity, persistent state and execution can be separated, so that a computer can be preserved and eventually relocated without confusing its embodiment with its identity.',
+    focus: ['Persistent computational identity distinct from host hardware', 'Redox OS execution under QEMU on x86-64', 'Explicit ownership and lifecycle of persistent guest state', 'Host compatibility, recovery and eventual migration', 'Secure remote access and SFTP-based file operation'],
+    questions: ['What constitutes the identity of a computer independently of its current host?', 'Which parts of machine state are persistent, volatile, reproducible or host-bound?', 'How should compatibility and security constrain relocation between hosts?', 'What evidence is required before restart-based or live migration can be considered reliable?'],
+  },
   'compactfs': {
     eyebrow: 'SYSTEMS ENGINEERING',
     thesis: 'A compact storage system focused on the practical performance and operational trade-offs of application storage.',
