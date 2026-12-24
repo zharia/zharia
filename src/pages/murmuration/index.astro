@@ -1,0 +1,326 @@
+---
+import '../../styles/global.css';
+const base = import.meta.env.BASE_URL;
+const title = 'A Murmuration of Ideas — Boids, Emergence & Collective Behaviour';
+const description = 'A plain-language field note on the interactive murmuration: local flocking rules, articulated flight, multiscale wavelet-inspired dynamics, and the wider ideas it reflects.';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#07111c" />
+    <meta name="description" content={description} />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content="https://zharia.github.io/zharia/murmuration/" />
+    <meta property="og:image" content="https://zharia.github.io/zharia/assets/profile-banner.svg" />
+    <title>{title} · Craig Peacock</title>
+    <link rel="icon" type="image/svg+xml" href={`${base}favicon.svg`} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  </head>
+  <body class="murmuration-page">
+    <div class="noise" aria-hidden="true"></div>
+    <header class="site-header is-scrolled">
+      <a class="brand" href={base} aria-label="Craig Peacock home">
+        <span class="brand-mark">CP<span>.</span></span>
+        <span class="brand-copy">CRAIG PEACOCK<small>INDEPENDENT SYSTEMS ARCHITECT</small></span>
+      </a>
+      <nav class="desktop-nav" aria-label="Main navigation">
+        <a href={`${base}#about`}>Profile</a>
+        <a href={`${base}#work`}>Work</a>
+        <a href={`${base}#ideas`}>Ideas</a>
+        <a href={`${base}murmuration/`} aria-current="page">Murmuration</a>
+      </nav>
+      <div class="header-actions">
+        <a class="header-link" href="https://github.com/zharia" target="_blank" rel="noreferrer">GitHub <span>↗</span></a>
+        <a class="header-link" href={base}>Portfolio <span>↗</span></a>
+      </div>
+    </header>
+
+    <main>
+      <section class="murm-hero">
+        <div class="murm-hero-grid" aria-hidden="true"></div>
+        <div class="murm-hero-content">
+          <div class="murm-kicker"><span></span> FIELD NOTE / COLLECTIVE INTELLIGENCE</div>
+          <p class="murm-overline">A small flock. A larger question.</p>
+          <h1>How a murmuration<br />finds <em>its own shape.</em></h1>
+          <p class="murm-lede">Twenty-two little birds, no conductor, no master plan. Just local decisions, a changing environment and a surprising amount of collective character.</p>
+          <div class="murm-hero-meta"><span>AN INTERACTIVE SYSTEMS EXPERIMENT</span><span>COMPUTATION / EMERGENCE / FLIGHT</span></div>
+        </div>
+        <div class="murm-hero-art" aria-hidden="true">
+          <svg viewBox="0 0 720 470" role="presentation">
+            <defs>
+              <radialGradient id="murmGlow"><stop stop-color="#6db5ff" stop-opacity=".28"/><stop offset="1" stop-color="#6db5ff" stop-opacity="0"/></radialGradient>
+              <linearGradient id="murmLine" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b8dcff" stop-opacity=".9"/><stop offset="1" stop-color="#3985d0" stop-opacity=".18"/></linearGradient>
+            </defs>
+            <ellipse cx="380" cy="235" rx="300" ry="190" fill="url(#murmGlow)"/>
+            <g fill="none" stroke="url(#murmLine)" stroke-width="1.2" opacity=".7">
+              <path d="M78 253 C145 84 260 85 328 178 S492 355 642 174"/>
+              <path d="M96 320 C190 155 270 136 365 218 S510 330 664 245"/>
+              <path d="M126 145 C232 275 321 310 420 230 S550 90 624 132" stroke-dasharray="3 9"/>
+              <path d="M170 365 C252 278 328 98 456 122 S573 290 656 320" stroke-dasharray="2 8"/>
+            </g>
+            <g fill="#c8e5ff">
+              <path d="M0 -5 Q8 -15 19 -7 Q9 -5 0 0 Q-8 -5 -19 -7 Q-8 -15 0 -5Z" transform="translate(118 211) rotate(-18) scale(1.15)"/>
+              <path d="M0 -5 Q8 -15 19 -7 Q9 -5 0 0 Q-8 -5 -19 -7 Q-8 -15 0 -5Z" transform="translate(191 126) rotate(12)"/>
+              <path d="M0 -5 Q8 -15 19 -7 Q9 -5 0 0 Q-8 -5 -19 -7 Q-8 -15 0 -5Z" transform="translate(265 188) rotate(31) scale(.8)"/>
+              <path d="M0 -5 Q8 -15 19 -7 Q9 -5 0 0 Q-8 -5 -19 -7 Q-8 -15 0 -5Z" transform="translate(328 286) rotate(-8) scale(1.1)"/>
+              <path d="M0 -5 Q8 -15 19 -7 Q9 -5 0 0 Q-8 -5 -19 -7 Q-8 -15 0 -5Z" transform="translate(411 167) rotate(-28)"/>
+              <path d="M0 -5 Q8 -15 19 -7 Q9 -5 0 0 Q-8 -5 -19 -7 Q-8 -15 0 -5Z" transform="translate(483 239) rotate(17) scale(.9)"/>
+              <path d="M0 -5 Q8 -15 19 -7 Q9 -5 0 0 Q-8 -5 -19 -7 Q-8 -15 0 -5Z" transform="translate(552 137) rotate(42) scale(1.1)"/>
+              <path d="M0 -5 Q8 -15 19 -7 Q9 -5 0 0 Q-8 -5 -19 -7 Q-8 -15 0 -5Z" transform="translate(605 279) rotate(-22)"/>
+              <path d="M0 -5 Q8 -15 19 -7 Q9 -5 0 0 Q-8 -5 -19 -7 Q-8 -15 0 -5Z" transform="translate(370 90) rotate(5) scale(.75)"/>
+              <path d="M0 -5 Q8 -15 19 -7 Q9 -5 0 0 Q-8 -5 -19 -7 Q-8 -15 0 -5Z" transform="translate(230 350) rotate(-35) scale(.85)"/>
+            </g>
+            <g fill="#7fbfff" opacity=".75"><circle cx="118" cy="211" r="2"/><circle cx="328" cy="286" r="2"/><circle cx="483" cy="239" r="2"/><circle cx="605" cy="279" r="2"/></g>
+          </svg>
+          <span class="murm-art-caption">LOCAL MOTION / COLLECTIVE PATTERN</span>
+        </div>
+      </section>
+
+      <article class="murm-article">
+        <section class="murm-intro">
+          <p class="murm-section-label">01 / THE SIMPLE IDEA</p>
+          <div>
+            <h2>No bird needs<br /><em>the whole plan.</em></h2>
+            <p>A murmuration is the flowing cloud of birds that seems to turn, stretch and fold as one living thing. It looks choreographed. Usually, it is not. Each bird has only a limited view of its neighbours and responds to what is happening nearby. The group pattern emerges from those many small interactions.</p>
+            <p>This is the central idea behind a family of computer simulations called <strong>boids</strong>. The name comes from “bird-like objects”: simulated individuals that follow a few simple movement rules. The classic model is associated with Craig Reynolds' work in the 1980s. This project builds on that established foundation; it does not claim to have invented boids or the mathematics of flocking.</p>
+          </div>
+        </section>
+
+        <section class="murm-rule-section">
+          <p class="murm-section-label">02 / THREE LOCAL RULES</p>
+          <h2>Three instincts.<br /><em>One moving population.</em></h2>
+          <p class="murm-section-intro">Each bird balances three familiar tendencies. None is a command to follow a formation. They are small, continuous nudges that compete and cooperate.</p>
+          <div class="murm-rule-grid">
+            <article class="murm-rule-card">
+              <div class="murm-rule-visual separation" aria-hidden="true"><i></i><i></i><i></i><b></b></div>
+              <span>INSTINCT / 01</span><h3>Give one another room</h3>
+              <p>If a neighbour gets uncomfortably close, move away. The response becomes stronger at very short distances, helping prevent collisions without making birds bounce off invisible walls.</p>
+            </article>
+            <article class="murm-rule-card">
+              <div class="murm-rule-visual alignment" aria-hidden="true"><i></i><i></i><i></i><b></b></div>
+              <span>INSTINCT / 02</span><h3>Notice the local flow</h3>
+              <p>Pay some attention to the direction and speed of nearby birds. This creates a degree of shared movement, but it is deliberately local: distant birds do not dictate a common heading.</p>
+            </article>
+            <article class="murm-rule-card">
+              <div class="murm-rule-visual cohesion" aria-hidden="true"><i></i><i></i><i></i><b></b></div>
+              <span>INSTINCT / 03</span><h3>Stay in social reach</h3>
+              <p>Drift gently towards nearby companions. This keeps the flock from dissolving, while leaving enough freedom for individuals to cross paths, separate and find one another again.</p>
+            </article>
+          </div>
+          <p class="murm-aside-note">The rules are not equally strong at every distance. In this implementation, a bird considers a limited set of its nearest neighbours, rather than treating the entire flock as one undifferentiated crowd.</p>
+        </section>
+
+        <section class="murm-wave-section">
+          <div class="murm-wave-copy">
+            <p class="murm-section-label">03 / THE EXTRA LAYER</p>
+            <h2>Movement has<br /><em>more than one scale.</em></h2>
+            <p>Real flocks do not merely react to the bird immediately beside them. Their movement has texture at several scales: broad turns, local swirls and tiny adjustments. The simulation adds a continuously changing flow field to give those scales a mathematical voice.</p>
+            <p>It uses a small collection of <strong>wavelet-inspired travelling packets</strong>. Think of each packet as a soft, localised ripple moving through space. Some are broad and slow; others are smaller and quicker. Their effects overlap, reinforce or partly cancel one another.</p>
+            <p>When a bird makes a meaningful turn, it can also leave a short-lived disturbance. Nearby birds encounter that moving influence through the flow field; their own local steering determines how they respond. The influence fades rather than becoming a permanent instruction.</p>
+          </div>
+          <div class="murm-scale-visual" aria-label="Conceptual illustration of three overlapping scales of movement">
+            <div class="scale-orbit scale-large"><span>Broad drift</span></div>
+            <div class="scale-orbit scale-medium"><span>Local swirl</span></div>
+            <div class="scale-orbit scale-small"><span>Fine adjustment</span></div>
+            <div class="scale-core"></div>
+            <p>ONE ENVIRONMENT<br />THREE SPATIAL SCALES</p>
+          </div>
+        </section>
+
+        <section class="murm-mechanics-section">
+          <p class="murm-section-label">04 / THE BIRDS ARE NOT ARROWS</p>
+          <h2>Flight is part of<br /><em>the computation.</em></h2>
+          <p class="murm-section-intro">A convincing flock needs more than good trajectories. Each individual must look as though it can actually fly.</p>
+          <div class="murm-mechanics-grid">
+            <article><span>01 / BODY</span><h3>Direction and banking</h3><p>Birds orient along their travel direction. Changes in heading feed into a restrained bank, so turns have a sense of weight rather than looking like abrupt changes of course.</p></article>
+            <article><span>02 / WINGS</span><h3>Shaped wingbeats</h3><p>The wing cycle uses separate Bézier timing curves for the powered downstroke and the slower recovery. This controls how the wing moves through time, rather than simply oscillating at a constant rate.</p></article>
+            <article><span>03 / STRUCTURE</span><h3>Feathers and flex</h3><p>The wings use a tapered avian planform, layered primary and secondary feathers, and a spring-damped span deformation. The outer wing lags and flexes instead of behaving like a rigid paddle.</p></article>
+            <article><span>04 / REST</span><h3>Individual cadence</h3><p>Wingbeat frequency varies only slightly between birds. The aim is to avoid conspicuous fast outliers and to let flight speed influence stroke effort more than basic cadence.</p></article>
+          </div>
+        </section>
+
+        <section class="murm-innovation-section">
+          <p class="murm-section-label">05 / WHAT IS DISTINCTIVE HERE?</p>
+          <h2>Not a new law of nature.<br /><em>A deliberate synthesis.</em></h2>
+          <p class="murm-section-intro">The underlying ingredients have precedents in flocking research, procedural animation, biomechanics and fluid-inspired modelling. The distinctive work here is their integration into one small, browser-native experiment.</p>
+          <div class="murm-innovation-list">
+            <div><strong>01</strong><section><h3>Emergence without a formation director</h3><p>Local neighbour selection and steering replace a shared heading or rigid group target. The intention is to let the pattern arise from interaction, not from a hidden choreographer.</p></section></div>
+            <div><strong>02</strong><section><h3>Social motion meets environmental flow</h3><p>The wavelet-inspired field is a separate subsystem. Birds sample it where they are, then combine that influence with their own social rules. This keeps environmental dynamics distinct from individual decision-making.</p></section></div>
+            <div><strong>03</strong><section><h3>Transient disturbances, not permanent commands</h3><p>Turns can seed travelling, decaying disturbances. The field has a fixed number of background packets and a bounded pool of temporary events, keeping the model computationally modest.</p></section></div>
+            <div><strong>04</strong><section><h3>Behaviour and embodiment in one loop</h3><p>Steering changes heading; heading affects banking; the flight cycle shapes the wings. The visible body is not merely a decorative icon attached to an unrelated particle simulation.</p></section></div>
+            <div><strong>05</strong><section><h3>Progressive, browser-friendly engineering</h3><p>The scene uses Three.js and a small fixed population. It avoids a heavyweight fluid solver or mandatory WebGPU physics engine. Reduced-motion and non-fine-pointer contexts skip the effect.</p></section></div>
+          </div>
+          <div class="murm-honesty"><span>AN IMPORTANT DISTINCTION</span><p>This is an original engineering and artistic synthesis, not a claim of a new scientific flocking algorithm. The wave packets are wavelet-inspired localised travelling functions; the implementation is not a general-purpose wavelet transform or a validated fluid simulation. The result is an exploratory visual model, not a biological replica.</p></div>
+        </section>
+
+        <section class="murm-profile-section">
+          <p class="murm-section-label">06 / THE WIDER INTELLECTUAL MAP</p>
+          <h2>A flock is a small<br /><em>model of bigger questions.</em></h2>
+          <p class="murm-section-intro">The animation is also a creative reflection of recurring themes elsewhere in this portfolio. These are conceptual connections, not claims that one project formally implements or proves another.</p>
+          <div class="murm-connections">
+            <article>
+              <span>GTCA / AGENT COORDINATION</span>
+              <h3>Compatibility without sameness</h3>
+              <p>GTCA examines structural compatibility among agents: how independent entities can remain distinct while their circumstances permit coordination. The flock offers a visual intuition for this question. Birds do not need identical goals, identical positions or a central authority to participate in a coherent collective process. Their local interactions can be compatible without making them interchangeable.</p>
+              <a href="https://github.com/zharia/GTCA" target="_blank" rel="noreferrer">Explore GTCA <span>↗</span></a>
+            </article>
+            <article>
+              <span>COMPUTATIONAL XENOBIOLOGY / EMERGENCE</span>
+              <h3>Organisation arising from interaction</h3>
+              <p>The computational-xenobiology work explores autonomous organisms, environmental dynamics and emergent organisation beyond familiar terrestrial templates. The murmuration is a much smaller and simpler experiment, but it shares the fascination with how organised behaviour can arise from agents interacting with one another and their environment.</p>
+              <a href="https://github.com/zharia/UEWS" target="_blank" rel="noreferrer">Explore the UEWS work <span>↗</span></a>
+            </article>
+            <article>
+              <span>SYSTEMS ARCHITECTURE / COMPOSABILITY</span>
+              <h3>Separate mechanisms, shared consequences</h3>
+              <p>The flock separates social rules, environmental flow and flight mechanics. Each has a distinct responsibility, yet their effects meet in the behaviour of an individual bird. This reflects a broader architectural preference: clear boundaries between components, with useful behaviour emerging from their composition.</p>
+              <a href={`${base}#principles`}>Read the working principles <span>↗</span></a>
+            </article>
+            <article>
+              <span>FORMAL METHODS / MODELS AND REALITY</span>
+              <h3>Make assumptions visible</h3>
+              <p>Formalisation asks us to state what a model actually says, what follows from it and what remains outside its scope. This page follows the same discipline: it distinguishes established boid principles, the specific implementation choices made here and the larger philosophical interpretation drawn from them.</p>
+              <a href="https://github.com/zharia" target="_blank" rel="noreferrer">Explore the formal work <span>↗</span></a>
+            </article>
+          </div>
+          <blockquote class="murm-closing-thought">A collective need not be a single thing. Sometimes coherence is what happens when distinct things remain free to respond.</blockquote>
+        </section>
+
+        <section class="murm-technical">
+          <p class="murm-section-label">07 / UNDER THE SURFACE</p>
+          <h2>The current model,<br /><em>in plain numbers.</em></h2>
+          <div class="murm-stats">
+            <div><strong>22</strong><span>individual birds</span></div>
+            <div><strong>7</strong><span>nearest neighbours considered at most</span></div>
+            <div><strong>6</strong><span>background flow packets</span></div>
+            <div><strong>3</strong><span>spatial scales</span></div>
+            <div><strong>18</strong><span>maximum transient disturbances</span></div>
+            <div><strong>3D</strong><span>articulated Three.js scene</span></div>
+          </div>
+          <p class="murm-technical-note">These figures describe the current implementation, not universal biological constants. The flock is intentionally small so that the animation remains a subtle part of the portfolio rather than becoming its entire personality.</p>
+          <a class="murm-source-link" href="https://github.com/zharia/zharia/tree/main/src/scripts">Inspect the implementation on GitHub <span>↗</span></a>
+        </section>
+      </article>
+    </main>
+
+    <footer class="murm-footer">
+      <a href={base}>← Return to the profile</a>
+      <span>CRAIG PEACOCK / SYSTEMS · INTELLIGENCE · ENTERPRISE</span>
+      <a href="https://github.com/zharia/zharia" target="_blank" rel="noreferrer">SOURCE ↗</a>
+    </footer>
+  </body>
+</html>
+
+<style>
+  .murmuration-page { background: #07111c; }
+  .murm-hero { min-height: 790px; position: relative; display: grid; grid-template-columns: 1.05fr .95fr; align-items: center; padding: 145px max(48px, calc((100vw - 1240px) / 2)) 95px; overflow: hidden; border-bottom: 1px solid var(--line); }
+  .murm-hero-grid { position: absolute; inset: 0; opacity: .23; background-image: linear-gradient(rgba(118,163,207,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(118,163,207,.08) 1px,transparent 1px); background-size: 72px 72px; mask-image: linear-gradient(90deg,transparent,black 20%,black 80%,transparent); }
+  .murm-hero-content { position: relative; z-index: 2; max-width: 650px; }
+  .murm-kicker,.murm-overline,.murm-hero-meta,.murm-section-label,.murm-rule-card>span,.murm-mechanics-grid article>span,.murm-connections article>span,.murm-honesty>span,.murm-stats span,.murm-art-caption { font-family: var(--mono); letter-spacing: .12em; }
+  .murm-kicker { display:flex; align-items:center; gap:12px; color:#9cb4ca; font-size:9px; }
+  .murm-kicker span { width:7px;height:7px;border-radius:50%;background:var(--acid);box-shadow:0 0 14px #c3ed8b88; }
+  .murm-overline { margin:56px 0 17px; color:var(--acid); font-size:9px; text-transform:uppercase; }
+  .murm-hero h1 { margin:0 0 28px; font:600 clamp(54px,6.2vw,88px)/1.02 var(--display); letter-spacing:-.075em; }
+  .murm-hero h1 em { color:#80bfff; font-style:normal; }
+  .murm-lede { max-width:560px; color:#aabccc; font-size:15px; line-height:1.9; }
+  .murm-hero-meta { display:flex; flex-wrap:wrap; gap:22px; margin-top:62px; color:#66829c; font-size:8px; }
+  .murm-hero-art { position:relative; z-index:1; }
+  .murm-hero-art svg { width:120%; max-width:760px; margin-left:-7%; overflow:visible; filter:drop-shadow(0 0 36px #3985d022); }
+  .murm-art-caption { position:absolute; right:0; bottom:4%; color:#607e99; font-size:8px; }
+  .murm-article { width:min(1120px,calc(100% - 64px)); margin:auto; }
+  .murm-intro { display:grid; grid-template-columns:.65fr 1.35fr; gap:9%; padding:140px 0; border-bottom:1px solid var(--line); }
+  .murm-section-label { margin:9px 0 0; color:var(--blue); font-size:9px; }
+  .murm-intro h2,.murm-rule-section h2,.murm-wave-section h2,.murm-mechanics-section h2,.murm-innovation-section h2,.murm-profile-section h2,.murm-technical h2 { margin:0 0 28px; font:600 clamp(38px,4.5vw,61px)/1.07 var(--display); letter-spacing:-.065em; }
+  .murm-intro h2 em,.murm-rule-section h2 em,.murm-wave-section h2 em,.murm-mechanics-section h2 em,.murm-innovation-section h2 em,.murm-profile-section h2 em,.murm-technical h2 em { color:var(--blue);font-style:normal; }
+  .murm-intro p:not(.murm-section-label),.murm-wave-copy p:not(.murm-section-label),.murm-profile-section>p:not(.murm-section-label),.murm-technical-note { color:var(--muted);font-size:13px;line-height:2; }
+  .murm-intro strong,.murm-wave-copy strong { color:#e1edf8; }
+  .murm-rule-section { padding:135px 0 145px; border-bottom:1px solid var(--line); }
+  .murm-rule-section h2,.murm-mechanics-section h2,.murm-innovation-section h2,.murm-profile-section h2,.murm-technical h2 { margin-top:24px; }
+  .murm-section-intro { max-width:680px; margin:0 0 48px; color:var(--muted);font-size:13px;line-height:1.9; }
+  .murm-rule-grid { display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line-bright);border-left:1px solid var(--line-bright); }
+  .murm-rule-card { min-height:310px;padding:26px;border-right:1px solid var(--line-bright);border-bottom:1px solid var(--line-bright);background:linear-gradient(145deg,#10223555,transparent); }
+  .murm-rule-card>span,.murm-mechanics-grid article>span,.murm-connections article>span { color:var(--acid);font-size:8px; }
+  .murm-rule-card h3,.murm-mechanics-grid h3,.murm-connections h3 { margin:15px 0 12px;font:600 20px/1.25 var(--display);letter-spacing:-.035em; }
+  .murm-rule-card p,.murm-mechanics-grid p,.murm-connections p { margin:0;color:var(--muted);font-size:11px;line-height:1.9; }
+  .murm-rule-visual { height:100px;position:relative;margin:0 0 23px;overflow:hidden;background:radial-gradient(ellipse at center,#1b416433,transparent 70%); }
+  .murm-rule-visual i,.murm-rule-visual b { position:absolute;width:11px;height:7px;border:1px solid #9bcfff;border-radius:70% 20%;transform:rotate(-25deg); }
+  .murm-rule-visual i:nth-child(1){left:24%;top:35%}.murm-rule-visual i:nth-child(2){left:48%;top:20%}.murm-rule-visual i:nth-child(3){left:70%;top:56%}.murm-rule-visual b{left:47%;top:65%;background:#80bfff88}
+  .separation:after { content:'';position:absolute;left:35%;top:10%;width:38%;height:75%;border:1px dashed #80bfff66;border-radius:50%; }
+  .alignment i:nth-child(1){transform:rotate(12deg)}.alignment i:nth-child(2){transform:rotate(12deg)}.alignment i:nth-child(3){transform:rotate(12deg)}.alignment b{transform:rotate(12deg)}
+  .cohesion:after { content:'';position:absolute;left:33%;top:8%;width:36%;height:78%;border:1px dashed #80bfff66;border-radius:50%; }
+  .murm-aside-note { margin:25px 0 0;padding:18px 20px;border-left:2px solid var(--blue);background:#10223555;color:#91a9bd;font-size:10px;line-height:1.8; }
+  .murm-wave-section { display:grid;grid-template-columns:1.1fr .9fr;gap:8%;align-items:center;padding:145px 0;border-bottom:1px solid var(--line); }
+  .murm-wave-copy h2 { margin-top:24px; }
+  .murm-scale-visual { aspect-ratio:1;position:relative;display:grid;place-items:center;max-width:440px;margin:auto;width:100%;border:1px solid var(--line);border-radius:50%;background:radial-gradient(circle,#102b43aa,transparent 70%); }
+  .scale-orbit { position:absolute;display:grid;place-items:start center;border:1px solid #78b9f044;border-radius:50%; }
+  .scale-orbit span { padding:4px 8px;background:#07111c;color:#8ebbe4;font:8px var(--mono);letter-spacing:.08em; }
+  .scale-large { width:88%;height:88%;top:6%;left:6%;transform:rotate(-22deg); }
+  .scale-medium { width:62%;height:62%;top:19%;left:19%;transform:rotate(31deg);border-style:dashed; }
+  .scale-small { width:34%;height:34%;top:33%;left:33%;transform:rotate(-12deg);border-color:#c3ed8b66; }
+  .scale-core { width:12px;height:12px;border-radius:50%;background:#c3ed8b;box-shadow:0 0 32px #c3ed8b99; }
+  .murm-scale-visual>p { position:absolute;bottom:-35px;text-align:center;color:#617e98;font:8px/1.8 var(--mono);letter-spacing:.13em; }
+  .murm-mechanics-section { padding:135px 0;border-bottom:1px solid var(--line); }
+  .murm-mechanics-grid { display:grid;grid-template-columns:repeat(2,1fr);border-top:1px solid var(--line);border-left:1px solid var(--line); }
+  .murm-mechanics-grid article { min-height:190px;padding:25px;border-right:1px solid var(--line);border-bottom:1px solid var(--line); }
+  .murm-innovation-section { padding:135px 0;border-bottom:1px solid var(--line); }
+  .murm-innovation-list { border-top:1px solid var(--line-bright); }
+  .murm-innovation-list>div { display:grid;grid-template-columns:65px 1fr;gap:15px;padding:24px 0;border-bottom:1px solid var(--line); }
+  .murm-innovation-list>div>strong { color:var(--blue);font:12px var(--mono); }
+  .murm-innovation-list h3 { margin:0 0 8px;font:600 17px var(--display); }
+  .murm-innovation-list p { max-width:800px;margin:0;color:var(--muted);font-size:11px;line-height:1.9; }
+  .murm-honesty { margin-top:35px;padding:25px 28px;border:1px solid #80bfff33;background:linear-gradient(110deg,#12304a77,#0b1926); }
+  .murm-honesty>span { color:var(--acid);font-size:8px; }
+  .murm-honesty p { margin:12px 0 0;color:#b5c7d7;font-size:11px;line-height:1.9; }
+  .murm-profile-section { padding:140px 0;border-bottom:1px solid var(--line); }
+  .murm-connections { display:grid;grid-template-columns:repeat(2,1fr);border-top:1px solid var(--line-bright);border-left:1px solid var(--line-bright); }
+  .murm-connections article { padding:27px;min-height:290px;border-right:1px solid var(--line-bright);border-bottom:1px solid var(--line-bright); }
+  .murm-connections article>a { display:inline-flex;gap:13px;margin-top:20px;color:var(--blue-bright);font:9px var(--mono); }
+  .murm-connections article>a span { color:var(--blue);font-size:14px; }
+  .murm-closing-thought { margin:55px 0 0;padding:15px 0 15px 25px;border-left:2px solid var(--blue);color:#dcecff;font:500 clamp(20px,2.5vw,29px)/1.55 var(--display);letter-spacing:-.03em; }
+  .murm-technical { padding:135px 0 150px; }
+  .murm-stats { display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line-bright);border-left:1px solid var(--line-bright); }
+  .murm-stats>div { min-height:125px;padding:22px;border-right:1px solid var(--line-bright);border-bottom:1px solid var(--line-bright);display:grid;align-content:center;gap:9px; }
+  .murm-stats strong { color:#dceeff;font:600 34px var(--display);letter-spacing:-.05em; }
+  .murm-stats span { color:#829bb2;font-size:8px;line-height:1.6; }
+  .murm-technical-note { margin:25px 0;max-width:780px;font-size:11px; }
+  .murm-source-link { display:inline-flex;gap:15px;color:var(--blue-bright);font:10px var(--mono); }
+  .murm-footer { display:flex;justify-content:space-between;align-items:center;gap:20px;padding:30px max(32px,calc((100vw - 1240px)/2));border-top:1px solid var(--line);color:#71889e;font:8px var(--mono);letter-spacing:.1em; }
+  .murm-footer a { color:#a9c8e4; }
+  .murmuration-feature-link { display:grid;grid-template-columns:130px 1fr 30px;align-items:center;gap:20px;margin-top:34px;padding:23px 25px;border:1px solid var(--line-bright);background:linear-gradient(100deg,#10283c99,transparent);transition:border-color .2s,transform .2s; }
+  .murmuration-feature-link:hover { border-color:#80bfff88;transform:translateY(-2px); }
+  .murmuration-feature-index { color:var(--acid);font:8px var(--mono);letter-spacing:.1em; }
+  .murmuration-feature-copy { display:grid;gap:7px; }
+  .murmuration-feature-copy strong { color:#e1edf8;font:600 15px var(--display); }
+  .murmuration-feature-copy small { color:var(--muted);font-size:10px;line-height:1.6; }
+  .murmuration-feature-arrow { color:var(--blue);font-size:22px; }
+  @media(max-width:900px) {
+    .murm-hero { min-height:auto;grid-template-columns:1fr;padding:140px 32px 60px; }
+    .murm-hero-art { max-width:620px;width:100%;margin:20px auto 0; }
+    .murm-hero-art svg { width:100%;margin:0; }
+    .murm-intro,.murm-wave-section { grid-template-columns:1fr;gap:38px;padding:100px 0; }
+    .murm-section-label { margin:0; }
+    .murm-scale-visual { max-width:360px;margin:15px auto 35px; }
+  }
+  @media(max-width:640px) {
+    .murm-hero { padding:120px 23px 50px; }
+    .murm-hero h1 { font-size:clamp(48px,13vw,68px); }
+    .murm-hero-meta { gap:10px 18px;margin-top:35px; }
+    .murm-article { width:calc(100% - 42px); }
+    .murm-intro,.murm-rule-section,.murm-wave-section,.murm-mechanics-section,.murm-innovation-section,.murm-profile-section,.murm-technical { padding:85px 0; }
+    .murm-rule-grid,.murm-connections { grid-template-columns:1fr; }
+    .murm-rule-card { min-height:250px; }
+    .murm-mechanics-grid,.murm-stats { grid-template-columns:1fr 1fr; }
+    .murm-footer { flex-wrap:wrap;padding:24px 21px;line-height:1.8; }
+    .murm-footer span { order:3;width:100%; }
+    .murmuration-feature-link { grid-template-columns:1fr 25px;gap:9px; }
+    .murmuration-feature-index { grid-column:1/-1; }
+    .murmuration-feature-arrow { grid-column:2;grid-row:2; }
+  }
+</style>

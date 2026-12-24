@@ -69,6 +69,7 @@ const stockImage = (id, width = 900) => `https://images.unsplash.com/${id}?auto=
         <a href="#about">Profile</a>
         <a href="#evidence">Evidence</a>
         <a href="#ideas">Ideas</a>
+        <a href={`${base}murmuration/`}>Murmuration</a>
         <a href="#languages">Languages</a>
         <details class="nav-projects">
           <summary>Projects <span class="nav-chevron">⌄</span></summary>
@@ -325,6 +326,11 @@ const stockImage = (id, width = 900) => `https://images.unsplash.com/${id}?auto=
             ))}
           </div>
           <p class="idea-map-note">This is an interpretive map of recurring questions, not a claim that the projects share one implementation or a single formal theory.</p>
+          <a class="murmuration-feature-link" href={`${base}murmuration/`}>
+            <span class="murmuration-feature-index">FIELD NOTE / 01</span>
+            <span class="murmuration-feature-copy"><strong>A small flock, a larger question.</strong><small>Explore the living experiment in emergence, local coordination and multiscale dynamics.</small></span>
+            <span class="murmuration-feature-arrow">↗</span>
+          </a>
         </div>
       </section>
 
