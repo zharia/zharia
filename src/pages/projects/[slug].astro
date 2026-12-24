@@ -6,6 +6,7 @@ import { projectDetails } from '../../data/project-details';
 const base = import.meta.env.BASE_URL;
 const slugify = (value) => value.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
 export function getStaticPaths() {
+  const slugify = (value) => value.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
   return projects.map((project) => ({ params: { slug: slugify(project.name) }, props: { project } }));
 }
 const { project } = Astro.props;
