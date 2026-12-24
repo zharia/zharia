@@ -37,7 +37,7 @@ The portfolio is the canonical, expanded presentation of my professional work an
 - **Formal methods, law & institutional systems** — Lean, ontology, legal informatics and source-grounded formalisation.
 - **Mathematics, science & philosophical inquiry** — foundations, complexity, emergence, epistemology and metaphysics.
 
-It also presents selected projects, engineering principles, technical capabilities and the broader intellectual territory connecting the work.
+It also presents evidence-led outcomes, dedicated case studies, current investigations, engineering principles, technical capabilities and an intellectual map showing the recurring questions that connect the work.
 
 ## Site development
 
@@ -45,6 +45,8 @@ This repository contains the source for the GitHub Pages portfolio:
 
 - **Generator:** Astro, configured for static output.
 - **Source:** `src/`.
+- **Project catalogue:** `src/data/profile.ts` and `src/data/project-details.ts`.
+- **Case studies and evidence ledger:** `src/data/case-studies.ts`, rendered through `src/pages/case-studies/[slug].astro`.
 - **Build:** `npm run build`.
 - **Deployment:** GitHub Actions via the official Astro Pages action.
 - **Published site:** [https://zharia.github.io/zharia/](https://zharia.github.io/zharia/).
