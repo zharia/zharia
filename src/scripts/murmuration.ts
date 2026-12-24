@@ -1,0 +1,297 @@
+import * as THREE from 'three';
+
+type Bird = {
+  root: THREE.Group;
+  leftWing: THREE.Group;
+  rightWing: THREE.Group;
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  phase: number;
+  heading: number;
+  previousHeading: number;
+  scale: number;
+};
+
+const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value));
+const wrapAngle = (angle: number) => {
+  while (angle > Math.PI) angle -= Math.PI * 2;
+  while (angle < -Math.PI) angle += Math.PI * 2;
+  return angle;
+};
+
+function makeWing(side: 1 | -1, material: THREE.Material) {
+  const shape = new THREE.Shape();
+  shape.moveTo(0, 0);
+  shape.bezierCurveTo(-5, side * 5, -12, side * 19, -24, side * 34);
+  shape.quadraticCurveTo(-17, side * 30, -12, side * 25);
+  shape.quadraticCurveTo(-13, side * 31, -9, side * 36);
+  shape.quadraticCurveTo(-5, side * 30, -2, side * 25);
+  shape.quadraticCurveTo(1, side * 30, 5, side * 31);
+  shape.quadraticCurveTo(9, side * 25, 8, side * 18);
+  shape.quadraticCurveTo(13, side * 21, 15, side * 19);
+  shape.quadraticCurveTo(14, side * 10, 7, side * 3);
+  shape.closePath();
+  const geometry = new THREE.ShapeGeometry(shape, 8);
+  const wing = new THREE.Mesh(geometry, material);
+  wing.position.set(-2, side * 1.1, 0);
+  wing.castShadow = false;
+  return wing;
+}
+
+function createBird(index: number, x: number, y: number): Bird {
+  const root = new THREE.Group();
+  const feather = new THREE.MeshBasicMaterial({
+    color: 0x9fcaf0, transparent: true, opacity: 0.34,
+    side: THREE.DoubleSide, depthWrite: false,
+  });
+  const bodyMaterial = new THREE.MeshBasicMaterial({
+    color: 0xd9ecfb, transparent: true, opacity: 0.52,
+    side: THREE.DoubleSide, depthWrite: false,
+  });
+  const darkMaterial = new THREE.MeshBasicMaterial({
+    color: 0x8bb9e2, transparent: true, opacity: 0.28,
+    side: THREE.DoubleSide, depthWrite: false,
+  });
+
+  const body = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 8), bodyMaterial);
+  body.scale.set(10.5, 2.15, 1.5);
+  body.position.x = 1;
+  root.add(body);
+
+  const breast = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 7), bodyMaterial);
+  breast.scale.set(5.2, 2.2, 1.25);
+  breast.position.set(5.2, 0, 0.25);
+  root.add(breast);
+
+  const head = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 7), bodyMaterial);
+  head.scale.set(2.5, 2.35, 1.3);
+  head.position.set(10.3, 0.25, 0.2);
+  root.add(head);
+
+  const bill = new THREE.Mesh(new THREE.ConeGeometry(1.05, 5.2, 5), bodyMaterial);
+  bill.rotation.z = -Math.PI / 2;
+  bill.scale.set(0.55, 1, 0.55);
+  bill.position.set(14, 0.1, 0.1);
+  root.add(bill);
+
+  const tailShape = new THREE.Shape();
+  tailShape.moveTo(-7, -1);
+  tailShape.lineTo(-21, -9);
+  tailShape.lineTo(-15, -1);
+  tailShape.lineTo(-22, 8);
+  tailShape.lineTo(-7, 1);
+  tailShape.closePath();
+  const tail = new THREE.Mesh(new THREE.ShapeGeometry(tailShape), darkMaterial);
+  root.add(tail);
+
+  const leftWing = new THREE.Group();
+  const rightWing = new THREE.Group();
+  leftWing.position.set(-1, 1.1, 0);
+  rightWing.position.set(-1, -1.1, 0);
+  leftWing.add(makeWing(1, feather));
+  rightWing.add(makeWing(-1, feather));
+  root.add(leftWing, rightWing);
+
+  root.scale.setScalar(0.78 + (index % 4) * 0.075);
+  return {
+    root, leftWing, rightWing, x, y,
+    vx: 0.66 + (Math.random() - 0.5) * 0.22,
+    vy: (Math.random() - 0.5) * 0.22,
+    phase: index * 2.399,
+    heading: 0,
+    previousHeading: 0,
+    scale: 0.78 + (index % 4) * 0.075,
+  };
+}
+
+export function initMurmuration(canvas: HTMLCanvasElement) {
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const finePointer = window.matchMedia('(pointer: fine)').matches;
+  if (reducedMotion || !finePointer) return () => {};
+
+  let renderer: THREE.WebGLRenderer;
+  try {
+    renderer = new THREE.WebGLRenderer({
+      canvas, alpha: true, antialias: true, powerPreference: 'low-power',
+      premultipliedAlpha: true,
+    });
+  } catch {
+    return () => {};
+  }
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 2000);
+  camera.position.set(0, 0, 900);
+  camera.lookAt(0, 0, 0);
+  const flock = Array.from({ length: 13 }, (_, i) =>
+    createBird(i, window.innerWidth * 0.72 + (Math.random() - 0.5) * 170,
+      window.innerHeight * 0.34 + (Math.random() - 0.5) * 125));
+  flock.forEach((bird) => scene.add(bird.root));
+
+  const pointer = { x: window.innerWidth * 0.72, y: window.innerHeight * 0.34, active: false, lastMove: 0 };
+  const shepherd = { x: pointer.x, y: pointer.y, vx: 0, vy: 0 };
+  let width = window.innerWidth;
+  let height = window.innerHeight;
+  let previousTime = 0;
+  let animationFrame = 0;
+  let visible = !document.hidden;
+  let disposed = false;
+
+  const resize = () => {
+    width = window.innerWidth;
+    height = window.innerHeight;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    renderer.setSize(width, height, false);
+    camera.left = -width / 2;
+    camera.right = width / 2;
+    camera.top = height / 2;
+    camera.bottom = -height / 2;
+    camera.updateProjectionMatrix();
+    flock.forEach((bird) => {
+      if (bird.x < -width / 2 || bird.x > width / 2) bird.x = (Math.random() - 0.5) * width * 0.55;
+      if (bird.y < -height / 2 || bird.y > height / 2) bird.y = (Math.random() - 0.5) * height * 0.45;
+    });
+  };
+  const onPointerMove = (event: PointerEvent) => {
+    pointer.x = event.clientX - width / 2;
+    pointer.y = height / 2 - event.clientY;
+    pointer.active = true;
+    pointer.lastMove = performance.now();
+  };
+  const onPointerLeave = () => { pointer.active = false; };
+  const onVisibility = () => {
+    visible = !document.hidden;
+    if (visible && !animationFrame && !disposed) {
+      previousTime = 0;
+      animationFrame = requestAnimationFrame(draw);
+    }
+  };
+
+  const draw = (now: number) => {
+    animationFrame = 0;
+    if (disposed || !visible) return;
+    const dt = Math.min((now - (previousTime || now)) / 1000, 0.032);
+    previousTime = now;
+    const step = dt * 60;
+    const idle = now - pointer.lastMove > 1800;
+    const influence = pointer.active && !idle ? 0.78 : 0.18;
+    const goalX = pointer.x * influence + Math.sin(now * 0.00021) * 35 * (1 - influence);
+    const goalY = pointer.y * influence + Math.cos(now * 0.00017) * 28 * (1 - influence);
+    shepherd.vx += (goalX - shepherd.x) * 0.00034 * step;
+    shepherd.vy += (goalY - shepherd.y) * 0.00034 * step;
+    shepherd.vx *= Math.pow(0.94, step);
+    shepherd.vy *= Math.pow(0.94, step);
+    shepherd.x += shepherd.vx * step;
+    shepherd.y += shepherd.vy * step;
+
+    let cx = 0, cy = 0;
+    flock.forEach((bird) => { cx += bird.x; cy += bird.y; });
+    cx /= flock.length; cy /= flock.length;
+    const dx = shepherd.x - cx;
+    const dy = shepherd.y - cy;
+    const distance = Math.hypot(dx, dy);
+    const pull = clamp((distance - 95) / 360, 0, 1);
+    const flowX = Math.sin(now * 0.00018 + cy * 0.001) * 0.016;
+    const flowY = Math.cos(now * 0.00015 + cx * 0.0011) * 0.014;
+    const groupAx = dx * 0.000035 * pull + flowX;
+    const groupAy = dy * 0.000035 * pull + flowY;
+
+    flock.forEach((bird, index) => {
+      let sx = 0, sy = 0, ax = 0, ay = 0, nx = 0, ny = 0, weightSum = 0;
+      for (let j = 0; j < flock.length; j++) {
+        if (j === index) continue;
+        const other = flock[j];
+        const ox = bird.x - other.x;
+        const oy = bird.y - other.y;
+        const d = Math.hypot(ox, oy);
+        if (d > 0 && d < 34) {
+          const pressure = (34 - d) / 34;
+          sx += ox / d * pressure * pressure;
+          sy += oy / d * pressure * pressure;
+        }
+        if (d < 210) {
+          const w = 1 - d / 210;
+          nx += other.x * w; ny += other.y * w;
+          ax += other.vx * w; ay += other.vy * w;
+          weightSum += w;
+        }
+      }
+      let cohesionX = 0, cohesionY = 0, alignmentX = 0, alignmentY = 0;
+      if (weightSum > 0.001) {
+        cohesionX = (nx / weightSum - bird.x) * 0.00013;
+        cohesionY = (ny / weightSum - bird.y) * 0.00013;
+        alignmentX = (ax / weightSum - bird.vx) * 0.04;
+        alignmentY = (ay / weightSum - bird.vy) * 0.04;
+      }
+      const driftX = Math.sin(now * 0.00058 + bird.phase) * 0.003;
+      const driftY = Math.cos(now * 0.00051 + bird.phase * 1.31) * 0.004;
+      let fx = sx * 0.018 + cohesionX + alignmentX + groupAx + driftX;
+      let fy = sy * 0.018 + cohesionY + alignmentY + groupAy + driftY;
+      const force = Math.hypot(fx, fy);
+      if (force > 0.043) { fx *= 0.043 / force; fy *= 0.043 / force; }
+      bird.vx += fx * step;
+      bird.vy += fy * step;
+      const speed = Math.hypot(bird.vx, bird.vy);
+      if (speed > 1.55) { bird.vx *= 0.985; bird.vy *= 0.985; }
+      else if (speed < 0.48) {
+        const factor = 0.48 / Math.max(speed, 0.001);
+        bird.vx *= factor; bird.vy *= factor;
+      }
+      bird.x += bird.vx * step;
+      bird.y += bird.vy * step;
+
+      const margin = 80;
+      if (bird.x > width / 2 + margin) bird.x = -width / 2 - margin;
+      if (bird.x < -width / 2 - margin) bird.x = width / 2 + margin;
+      if (bird.y > height / 2 + margin) bird.y = -height / 2 - margin;
+      if (bird.y < -height / 2 - margin) bird.y = height / 2 + margin;
+
+      const heading = Math.atan2(bird.vy, bird.vx);
+      const turn = wrapAngle(heading - bird.previousHeading);
+      bird.previousHeading = heading;
+      bird.heading = heading;
+      bird.root.position.set(bird.x, bird.y, index * 0.12);
+      bird.root.rotation.set(0, 0, heading + clamp(turn * 4.8, -0.32, 0.32));
+      const speedFactor = clamp(speed / 1.1, 0.65, 1.35);
+      const flap = Math.sin(now * (0.008 + speedFactor * 0.001) + bird.phase) * (0.48 + speedFactor * 0.07);
+      const bank = clamp(turn * 2.5, -0.3, 0.3);
+      bird.leftWing.rotation.x = flap + bank;
+      bird.rightWing.rotation.x = -flap + bank;
+      bird.leftWing.rotation.z = -0.05 + Math.sin(now * 0.0017 + bird.phase) * 0.045;
+      bird.rightWing.rotation.z = 0.05 - Math.sin(now * 0.0017 + bird.phase) * 0.045;
+      bird.root.scale.setScalar(bird.scale * (0.96 + Math.sin(now * 0.001 + bird.phase) * 0.025));
+    });
+
+    const opacity = pointer.active && !idle ? 0.86 : 0.62;
+    renderer.setClearColor(0x000000, 0);
+    renderer.render(scene, camera);
+    canvas.style.opacity = String(opacity);
+    animationFrame = requestAnimationFrame(draw);
+  };
+
+  resize();
+  window.addEventListener('resize', resize, { passive: true });
+  window.addEventListener('pointermove', onPointerMove, { passive: true });
+  window.addEventListener('blur', onPointerLeave);
+  document.addEventListener('visibilitychange', onVisibility);
+  animationFrame = requestAnimationFrame(draw);
+
+  return () => {
+    disposed = true;
+    cancelAnimationFrame(animationFrame);
+    window.removeEventListener('resize', resize);
+    window.removeEventListener('pointermove', onPointerMove);
+    window.removeEventListener('blur', onPointerLeave);
+    document.removeEventListener('visibilitychange', onVisibility);
+    scene.traverse((object) => {
+      if (object instanceof THREE.Mesh) {
+        object.geometry.dispose();
+        const materials = Array.isArray(object.material) ? object.material : [object.material];
+        materials.forEach((material) => material.dispose());
+      }
+    });
+    renderer.dispose();
+  };
+}
