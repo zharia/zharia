@@ -6,23 +6,29 @@ const categories = ['All work', ...new Set(projects.map((project) => project.cat
 const featuredProjects = projects.filter((project) => project.featured);
 const base = import.meta.env.BASE_URL;
 const disciplineImages = [
-  'photo-1521737711867-e3b97375f902',
-  'photo-1518770660439-4636190af475',
-  'photo-1530026405186-ed1f139313f8',
-  'photo-1460925895917-afdab827c52f',
-  'photo-1589829545856-d10d557cf95f',
-  'photo-1635070041078-e363dbe005cb',
+  'photo-1519389950473-47ba0277781c', // venture building and collaboration
+  'photo-1498050108023-c5249f4df085', // software engineering
+  'photo-1530026405186-ed1f139313f8', // biological research
+  'photo-1460925895917-afdab827c52f', // financial analytics
+  'photo-1589829545856-d10d557cf95f', // law and institutions
+  'photo-1635070041078-e363dbe005cb', // mathematics
 ];
-const projectImage = (project) => {
-  const name = project.name.toLowerCase();
-  if (name.includes('computational xenobiology')) return 'photo-1530026405186-ed1f139313f8';
-  if (name.includes('gtca')) return 'photo-1677442136019-21780ecad995';
-  if (name.includes('legal')) return 'photo-1589829545856-d10d557cf95f';
-  if (name.includes('sage') || name.includes('astra') || name.includes('byte money')) return 'photo-1460925895917-afdab827c52f';
-  if (name.includes('orrery')) return 'photo-1519608487953-e999c86e7455';
-  if (name.includes('compactfs')) return 'photo-1558494949-ef010cbdcc31';
-  return 'photo-1518770660439-4636190af475';
-};
+const projectImages = [
+  'photo-1518770660439-4636190af475', // computational hardware
+  'photo-1558494949-ef010cbdcc31', // distributed infrastructure
+  'photo-1516321318423-f06f85e504b3', // connected systems
+  'photo-1515879218367-8466d910aaa4', // developer tooling
+  'photo-1519608487953-e999c86e7455', // spatial environments
+  'photo-1558494949-ef010cbdcc31?duplicate-avoidance=1', // storage infrastructure
+  'photo-1677442136019-21780ecad995', // agent intelligence
+  'photo-1470071459604-3b5ec3a7fe05', // computational life
+  'photo-1450101499163-c8848c66ca85', // legal research
+  'photo-1554224155-6726b3ff858f', // accounting and finance
+  'photo-1521737711867-e3b97375f902', // professional networks
+  'photo-1486406146926-c627a92ad1ab', // enterprise infrastructure
+  'photo-1526304640581-d334cdbbf45e', // digital finance
+  'photo-1485827404703-89b55fcc595e', // AI-assisted delivery
+];
 const stockImage = (id, width = 900) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${width}&q=82`;
 ---
 
@@ -184,7 +190,7 @@ const stockImage = (id, width = 900) => `https://images.unsplash.com/${id}?auto=
           {projects.map((project, index) => (
             <article class="project-card" data-category={project.category}>
               <div class="project-image-wrap">
-                <img class="project-image" src={stockImage(projectImage(project), 760)} alt="" loading="lazy" />
+                <img class="project-image" src={stockImage(projectImages[index], 760)} alt="" loading="lazy" />
                 <span class="project-image-label">{project.category}</span>
               </div>
               <div class="project-card-top"><span class="project-index">{String(index + 1).padStart(2, '0')} / {project.code}</span><span class="project-arrow">↗</span></div>
