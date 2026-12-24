@@ -14,6 +14,7 @@ const slug = slugify(project.name);
 const detail = projectDetails[slug];
 if (!detail) throw new Error(`Missing project introduction content for ${slug}`);
 const index = projects.findIndex((item) => item.name === project.name);
+const categoryClass = project.category.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
 ---
 <!doctype html>
 <html lang="en">
@@ -59,7 +60,7 @@ const index = projects.findIndex((item) => item.name === project.name);
       </nav>
       <div class="header-actions"><button class="menu-toggle" aria-label="Open navigation" aria-expanded="false"><span></span><span></span></button></div>
     </header>
-    <main class="project-page">
+    <main class={`project-page project-theme-${categoryClass}`}>
       <section class="project-hero">
         <div class="section-shell project-hero-inner">
           <div class="project-breadcrumb"><a href={base}>HOME</a><span>/</span><a href={`${base}#work`}>PROJECTS</a><span>/</span><span>{project.code}</span></div>
@@ -78,6 +79,10 @@ const index = projects.findIndex((item) => item.name === project.name);
           <div class="section-kicker"><span>01</span> / INTRODUCTION</div>
           <h2>What it is.<br /><em>Why it exists.</em></h2>
           <p>{detail.overview}</p>
+          <div class="project-description-note">
+            <span>PROJECT BRIEF</span>
+            <p>{project.description}</p>
+          </div>
           <div class="project-rationale">
             <div class="section-kicker"><span>02</span> / THE THINKING</div>
             <h2>The problem<br /><em>worth exploring.</em></h2>
@@ -91,9 +96,30 @@ const index = projects.findIndex((item) => item.name === project.name);
           <div class="tag-list" style="margin-top:22px">{project.tags.map((tag) => <span>{tag}</span>)}</div>
         </aside>
       </section>
+      <section class="project-map-section">
+        <div class="section-shell">
+          <div class="project-map-heading">
+            <div>
+              <div class="section-kicker"><span>04</span> / PROJECT MAP</div>
+              <h2>The territory<br /><em>of the work.</em></h2>
+            </div>
+            <p>This is a conceptual map of the project's principal concerns, not a claim about a completed implementation or a fixed architecture. It makes the current design territory legible at a glance.</p>
+          </div>
+          <div class="project-map" role="list" aria-label="Principal areas of project focus">
+            {detail.focus.map((item, i) => (
+              <div class="project-map-node" role="listitem">
+                <span class="project-map-index">0{i + 1}</span>
+                <strong>{item}</strong>
+                <span class="project-map-mark" aria-hidden="true">↗</span>
+              </div>
+            ))}
+          </div>
+          <div class="project-map-caption"><span>CONCEPTUAL STRUCTURE</span><span>{detail.focus.length} PRINCIPAL AREAS · {project.category.toUpperCase()}</span></div>
+        </div>
+      </section>
       <section class="project-questions">
         <div class="section-shell">
-          <div class="section-kicker"><span>04</span> / OPEN QUESTIONS</div>
+          <div class="section-kicker"><span>05</span> / OPEN QUESTIONS</div>
           <h2>Questions that shape the work.</h2>
           <div class="project-question-grid">
             {detail.questions.map((question, i) => <div class="project-question"><span>QUESTION / 0{i + 1}</span>{question}</div>)}
