@@ -115,6 +115,15 @@ export const projects = [
     featured: true,
   },
   {
+    name: 'Ọ̀run',
+    code: 'Persistent computer',
+    category: 'Operating environments & distributed infrastructure',
+    description: 'An open platform exploring the computer as a persistent computational identity independent of the physical host that currently runs it, initially realised through a Redox OS environment on QEMU.',
+    tags: ['Redox OS', 'QEMU', 'x86-64', 'Persistent state', 'SFTP', 'Portability'],
+    url: 'https://github.com/zharia/orun',
+    featured: true,
+  },
+  {
     name: 'CompactFS',
     code: 'Storage systems',
     category: 'Systems engineering',
