@@ -79,6 +79,10 @@ if (root) {
         card.classList.toggle('is-visible',distance <= 3);
         card.style.setProperty('--offset',String(offset));
         card.style.setProperty('--distance',String(distance));
+        const spacing = window.innerWidth < 680 ? 112 : 178;
+        const scale = offset === 0 ? 1 : distance === 1 ? .82 : distance === 2 ? .66 : .52;
+        const yaw = offset === 0 ? 0 : -Math.sign(offset) * (distance === 1 ? 17 : 25);
+        card.style.transform = `translate(calc(-50% + ${offset * spacing}px), -50%) scale(${scale}) rotateY(${yaw}deg)`;
         card.style.zIndex = String(20 - distance);
         card.setAttribute('aria-pressed',String(offset === 0));
       });
