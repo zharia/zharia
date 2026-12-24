@@ -68,7 +68,7 @@ export const caseStudies = [
     discipline: 'Agent theory · Formal methods',
     status: 'Bounded Lean core and formalisation audit completed',
     summary: 'A structural account of how distinct agents may retain viable futures without needing identical objectives or a complete shared understanding of their possibility space.',
-    challenge: 'Many accounts of cooperation begin by assuming shared goals, agreement or convergence. GTCA asks a different question: can agents pursue different objectives while retaining navigable routes through a shared system, or does interaction progressively remove the other's meaningful options?',
+    challenge: 'Many accounts of cooperation begin by assuming shared goals, agreement or convergence. GTCA asks a different question: can agents pursue different objectives while retaining navigable routes through a shared system, or does interaction progressively remove the other’s meaningful options?',
     approach: 'The theory is expressed through a bounded finite-transition model. Its Lean formalisation distinguishes structural possibility from epistemic and operational access, models viability as an explicit domain-supplied predicate, and examines joint and separate navigation.',
     decisions: [
       'Keep structural compatibility distinct from objective alignment.',
