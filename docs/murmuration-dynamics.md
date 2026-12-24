@@ -1,0 +1,31 @@
+# Murmuration dynamics
+
+The landing-page murmuration uses a layered model rather than a scripted formation.
+
+## Dynamics layers
+
+1. **Local social dynamics** — each bird responds to a bounded neighbourhood for separation, alignment and cohesion.
+2. **Multiscale flow** — `MultiscaleFlowField` supplies a deterministic, time-coherent environmental field at broad, subgroup and individual scales.
+3. **Transient behavioural disturbances** — significant individual turns can seed short-lived travelling wave packets. These propagate locally, expand modestly and dissipate.
+4. **Flight mechanics** — the resulting bounded steering is integrated with individual heading, banking, wing articulation and Bézier-timed wingbeats.
+
+## Wavelet construction
+
+The background field uses compact Gaussian-windowed travelling waves. Each packet is derived from a scalar potential and converted into a two-dimensional velocity field by rotating its gradient by 90 degrees. This is the two-dimensional curl construction, giving a divergence-free contribution.
+
+The field contains six deterministic packets across three characteristic spatial scales. Their centres and orientations evolve continuously; no per-frame random values are generated. This avoids temporal flicker and keeps the animation reproducible for a given initial state.
+
+Turn-triggered disturbances are separate from the background field. They inherit the initiating bird's heading, travel briefly, expand and decay. The event list is bounded to prevent unbounded allocation.
+
+## Stability and performance
+
+- The flow is sampled once per bird per frame.
+- The number of background packets is fixed.
+- Active disturbances are capped at 18.
+- The sampled vector is magnitude-limited before it reaches steering.
+- Existing Reynolds-style local interactions remain authoritative; wavelets are an additive influence, not a replacement.
+- No fluid solver, WebGPU requirement or new dependency is introduced.
+
+## Tuning
+
+The principal controls are the anchor scales, amplitudes, wave numbers and angular speeds in `multiscale-flow.ts`, plus the wavelet contribution in `murmuration.ts`. Tune amplitudes before increasing packet count. If the flock begins to look choreographed, reduce broad-scale amplitude; if it becomes jittery, reduce the smallest-scale amplitudes and transient event strength.

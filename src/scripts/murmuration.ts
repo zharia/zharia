@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { MultiscaleFlowField } from './multiscale-flow';
 
 type Bird = {
   root: THREE.Group;
@@ -16,6 +17,7 @@ type Bird = {
   scale: number;
   wingRateHz: number;
   wingAmplitude: number;
+  lastWaveletAt: number;
 };
 
 type WingSurface = {
@@ -259,6 +261,7 @@ function createBird(index: number, x: number, y: number): Bird {
     // Narrow, species-like cruising range avoids conspicuous fast outliers.
     wingRateHz: 0.88 + Math.random() * 0.14,
     wingAmplitude: 0.72 + Math.random() * 0.16,
+    lastWaveletAt: -Infinity,
   };
 }
 
@@ -290,6 +293,7 @@ export function initMurmuration(canvas: HTMLCanvasElement) {
 
   const pointer = { x: window.innerWidth * 0.72, y: window.innerHeight * 0.34, active: false, lastMove: 0 };
   const shepherd = { x: pointer.x, y: pointer.y, vx: 0, vy: 0 };
+  const flowField = new MultiscaleFlowField();
   let width = window.innerWidth;
   let height = window.innerHeight;
   let previousTime = 0;
@@ -333,6 +337,7 @@ export function initMurmuration(canvas: HTMLCanvasElement) {
     const dt = Math.min((now - (previousTime || now)) / 1000, 0.032);
     previousTime = now;
     const step = dt * 60;
+    flowField.advance(dt);
     const idle = now - pointer.lastMove > 1800;
     const influence = pointer.active && !idle ? 0.78 : 0.18;
     const goalX = pointer.x * influence + Math.sin(now * 0.00021) * 35 * (1 - influence);
@@ -401,10 +406,11 @@ export function initMurmuration(canvas: HTMLCanvasElement) {
         : 0.000002;
       const wander = Math.sin(now * 0.00031 + bird.phase * 1.7) * 0.0045;
       const crosswind = Math.cos(now * 0.00023 + bird.phase * 0.83) * 0.0035;
+      const ambientFlow = flowField.sample(bird.x, bird.y);
       const fx = sx * 0.035 + cohesionX + alignmentX
-        + px * pointerWeight + wander;
+        + px * pointerWeight + wander + ambientFlow.x * 0.0042;
       const fy = sy * 0.035 + cohesionY + alignmentY
-        + py * pointerWeight + crosswind;
+        + py * pointerWeight + crosswind + ambientFlow.y * 0.0042;
       const force = Math.hypot(fx, fy);
       const maxForce = 0.035;
       const limitedFx = force > maxForce ? fx * maxForce / force : fx;
@@ -432,6 +438,10 @@ export function initMurmuration(canvas: HTMLCanvasElement) {
 
       const heading = Math.atan2(bird.vy, bird.vx);
       const turn = wrapAngle(heading - bird.previousHeading);
+      if (Math.abs(turn) > 0.035 && now - bird.lastWaveletAt > 1350) {
+        flowField.emit(bird.x, bird.y, bird.vx, bird.vy, clamp(Math.abs(turn) * 5.5, 0.18, 0.72));
+        bird.lastWaveletAt = now;
+      }
       bird.previousHeading = heading;
       bird.heading = heading;
       bird.root.position.set(bird.x, bird.y, index * 0.12);
