@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import { profile, principles, disciplines, projects, capabilities, favouriteLanguages } from '../data/profile';
+import { caseStudies, currentInvestigations, ideaConnections } from '../data/case-studies';
 
 const categories = ['All work', ...new Set(projects.map((project) => project.category))];
 projects.forEach((project) => { project.slug = project.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, ''); });
@@ -62,7 +63,8 @@ const stockImage = (id, width = 900) => `https://images.unsplash.com/${id}?auto=
       </a>
       <nav class="desktop-nav" aria-label="Main navigation">
         <a href="#about">Profile</a>
-        <a href="#disciplines">Practice</a>
+        <a href="#evidence">Evidence</a>
+        <a href="#ideas">Ideas</a>
         <a href="#languages">Languages</a>
         <details class="nav-projects">
           <summary>Projects <span class="nav-chevron">⌄</span></summary>
@@ -233,6 +235,44 @@ const stockImage = (id, width = 900) => `https://images.unsplash.com/${id}?auto=
       </section>
 
 
+
+      <section class="evidence-section section-shell" id="evidence">
+        <div class="section-heading">
+          <div class="section-kicker"><span>04</span> / SELECTED OUTCOMES</div>
+          <h2>Ambition is cheap.<br /><em>Evidence is not.</em></h2>
+          <p class="heading-aside">A few concrete milestones from the work. Each statement is bounded by its recorded evidence; a passing test suite is not a claim that an entire product or theory is complete.</p>
+        </div>
+        <div class="outcome-grid">
+          {caseStudies.map((study, index) => (
+            <article class="outcome-card">
+              <div class="outcome-card-top"><span>0{index + 1} / EVIDENCE</span><span class="outcome-status">{study.status}</span></div>
+              <h3>{study.project}</h3>
+              <p>{study.outcome}</p>
+              <a href={`${base}case-studies/${study.slug}/`}>Examine the evidence <span>↗</span></a>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section class="case-studies-section section-shell" id="case-studies">
+        <div class="section-heading">
+          <div class="section-kicker"><span>05</span> / ENGINEERING & RESEARCH NOTES</div>
+          <h2>Not just what I built.<br /><em>How I reasoned.</em></h2>
+          <p class="heading-aside">These case studies expose the problem, architectural judgement, evidence and limitations behind selected projects. They distinguish what exists from what remains a research question.</p>
+        </div>
+        <div class="case-study-card-grid">
+          {caseStudies.map((study, index) => (
+            <article class="case-study-card">
+              <div class="case-study-card-top"><span>CASE / 0{index + 1}</span><span>{study.discipline}</span></div>
+              <p class="case-study-project-label">{study.project}</p>
+              <h3><a href={`${base}case-studies/${study.slug}/`}>{study.title}</a></h3>
+              <p>{study.summary}</p>
+              <div class="case-study-card-foot"><span>{study.status}</span><a href={`${base}case-studies/${study.slug}/`}>Read case study ↗</a></div>
+            </article>
+          ))}
+        </div>
+      </section>
+
       <section class="parallax-breather parallax-expanse" aria-label="From abstraction to reality">
         <div class="parallax-image" aria-hidden="true"></div>
         <div class="parallax-content parallax-content-right">
@@ -242,10 +282,51 @@ const stockImage = (id, width = 900) => `https://images.unsplash.com/${id}?auto=
         </div>
       </section>
 
+
+      <section class="investigations-section section-shell" id="investigations">
+        <div class="section-heading">
+          <div class="section-kicker"><span>06</span> / CURRENT INVESTIGATIONS</div>
+          <h2>The work is<br /><em>still moving.</em></h2>
+          <p class="heading-aside">A living snapshot of active engineering and research. Statuses are deliberately explicit: accepted, active, partial and planned are not interchangeable.</p>
+        </div>
+        <div class="investigation-list">
+          {currentInvestigations.map((item, index) => (
+            <article class="investigation-row">
+              <span class="investigation-index">0{index + 1}</span>
+              <div class="investigation-main"><span class="investigation-area">{item.area}</span><h3>{item.title}</h3><p>{item.text}</p></div>
+              <div class="investigation-state"><span>{item.date}</span><strong>{item.status}</strong><a href={item.href} target="_blank" rel="noreferrer">Follow the work ↗</a></div>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section class="ideas-section" id="ideas">
+        <div class="section-shell">
+          <div class="section-heading">
+            <div class="section-kicker"><span>07</span> / THE INTELLECTUAL MAP</div>
+            <h2>Different projects.<br /><em>Recurring questions.</em></h2>
+            <p class="heading-aside">The portfolio is not a collection of unrelated curiosities. These are recurring problems that appear in different technical and intellectual settings.</p>
+          </div>
+          <div class="idea-map-grid">
+            {ideaConnections.map((connection, index) => (
+              <article class="idea-node">
+                <span class="idea-node-index">THREAD / 0{index + 1}</span>
+                <h3>{connection.theme}</h3>
+                <p>{connection.question}</p>
+                <div class="idea-node-links">
+                  {connection.projects.map((project) => <a href={project.href.startsWith('/') ? `${base}${project.href.slice(1)}` : project.href}>{project.name} <span>↗</span></a>)}
+                </div>
+              </article>
+            ))}
+          </div>
+          <p class="idea-map-note">This is an interpretive map of recurring questions, not a claim that the projects share one implementation or a single formal theory.</p>
+        </div>
+      </section>
+
       <section class="principles-section" id="principles">
         <div class="section-shell principles-layout">
           <div class="principles-lead">
-            <div class="section-kicker"><span>04</span> / HOW I WORK</div>
+            <div class="section-kicker"><span>08</span> / HOW I WORK</div>
             <h2>Principles<br />over <em>fashion.</em></h2>
             <p class="large-copy">A working philosophy for making difficult things tractable—and making sure the result is worth having.</p>
             <div class="principles-mark">CP<span> / </span>01—06</div>
@@ -264,7 +345,7 @@ const stockImage = (id, width = 900) => `https://images.unsplash.com/${id}?auto=
 
       <section class="capabilities-section section-shell">
         <div class="section-heading compact-heading">
-          <div class="section-kicker"><span>05</span> / WORKING LANDSCAPE</div>
+          <div class="section-kicker"><span>09</span> / WORKING LANDSCAPE</div>
           <h2>A broad technical<br /><em>vocabulary.</em></h2>
           <p class="heading-aside">Tools are means, not identity. The landscape below reflects the kinds of systems and problems encountered across the work.</p>
         </div>
@@ -281,7 +362,7 @@ const stockImage = (id, width = 900) => `https://images.unsplash.com/${id}?auto=
 
       <section class="languages-section section-shell" id="languages">
         <div class="section-heading">
-          <div class="section-kicker"><span>06</span> / FAVOURITE LANGUAGES</div>
+          <div class="section-kicker"><span>10</span> / FAVOURITE LANGUAGES</div>
           <h2>Four languages.<br /><em>Four different kinds of magic.</em></h2>
           <p class="heading-aside">Not a technology shopping list. These are languages with distinct personalities: each changes the way a problem can be seen, shaped and solved.</p>
         </div>
@@ -318,7 +399,7 @@ const stockImage = (id, width = 900) => `https://images.unsplash.com/${id}?auto=
         <img class="closing-image" src={stockImage('photo-1451187580459-43490279c0fa', 2000)} alt="" loading="lazy" />
         <div class="closing-grid" aria-hidden="true"></div>
         <div class="section-shell closing-inner">
-          <div class="section-kicker"><span>07</span> / THE NEXT CONVERSATION</div>
+          <div class="section-kicker"><span>11</span> / THE NEXT CONVERSATION</div>
           <h2>Build something<br /><em>that matters.</em></h2>
           <p>I am interested in difficult problems, ambitious systems and collaborations where clear thinking can become consequential work.</p>
           <div class="closing-actions">
