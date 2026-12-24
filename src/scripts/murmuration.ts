@@ -96,7 +96,8 @@ function makeWing(side: 1 | -1, material: THREE.Material): WingSurface {
     const u = 0.12 + i * 0.062;
     const feather = makeFeather(8.5 - i * 0.22, 3.0, material);
     feather.position.set(leadingEdge(u) - 9.5, side * 36 * u, 0.12);
-    feather.rotation.z = side * (0.92 + i * 0.025);
+    const featherAngle = 0.92 + i * 0.025;
+    feather.rotation.z = side === 1 ? featherAngle : Math.PI - featherAngle;
     mesh.add(feather);
   }
 
@@ -107,7 +108,8 @@ function makeWing(side: 1 | -1, material: THREE.Material): WingSurface {
     const u = 0.57 + t * 0.31;
     const feather = makeFeather(13.5 - t * 2.1, 3.25 - t * 0.55, material);
     feather.position.set(leadingEdge(u) - 3.2, side * 36 * u, 0.2);
-    feather.rotation.z = side * (0.12 + t * 0.62);
+    const featherAngle = 0.12 + t * 0.62;
+    feather.rotation.z = side === 1 ? featherAngle : Math.PI - featherAngle;
     mesh.add(feather);
   }
 
