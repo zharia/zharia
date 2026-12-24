@@ -1,0 +1,134 @@
+---
+import '../styles/global.css';
+import { projects } from '../data/profile';
+import { projectDetails } from '../data/project-details';
+
+const base = import.meta.env.BASE_URL;
+const slugify = (value) => value.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+export function getStaticPaths() {
+  return projects.map((project) => ({ params: { slug: slugify(project.name) }, props: { project } }));
+}
+const { project } = Astro.props;
+const slug = slugify(project.name);
+const detail = projectDetails[slug];
+if (!detail) throw new Error(`Missing project introduction content for ${slug}`);
+const index = projects.findIndex((item) => item.name === project.name);
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#07111c" />
+    <meta name="description" content={detail.thesis} />
+    <meta name="author" content="Craig Peacock" />
+    <title>{project.name} — Craig Peacock</title>
+    <link rel="icon" type="image/svg+xml" href={`${base}favicon.svg`} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <div class="noise" aria-hidden="true"></div>
+    <div class="scroll-progress" aria-hidden="true"></div>
+    <header class="site-header">
+      <a class="brand" href={base} aria-label="Home">
+        <span class="brand-mark">CP<span>.</span></span>
+        <span class="brand-copy">CRAIG PEACOCK<small>INDEPENDENT SYSTEMS ARCHITECT</small></span>
+      </a>
+      <nav class="desktop-nav" aria-label="Main navigation">
+        <a href={`${base}#about`}>Profile</a>
+        <a href={`${base}#disciplines`}>Practice</a>
+        <details class="nav-projects" open={false}>
+          <summary>Projects <span class="nav-chevron">⌄</span></summary>
+          <div class="nav-project-panel">
+            <div class="nav-panel-heading"><span>THE WORK</span><a href={`${base}#work`}>View all projects ↗</a></div>
+            <div class="nav-project-list">
+              {projects.map((item, i) => (
+                <a class="nav-project-link" href={`${base}projects/${slugify(item.name)}/`} aria-current={item.name === project.name ? 'page' : undefined}>
+                  <span class="nav-project-number">{String(i + 1).padStart(2, '0')}</span>
+                  <span class="nav-project-copy"><strong>{item.name}</strong><small>{item.category}</small></span>
+                  <span class="nav-project-arrow">↗</span>
+                </a>
+              ))}
+            </div>
+          </div>
+        </details>
+        <a href={`${base}#principles`}>Principles</a>
+      </nav>
+      <div class="header-actions"><button class="menu-toggle" aria-label="Open navigation" aria-expanded="false"><span></span><span></span></button></div>
+    </header>
+    <main class="project-page">
+      <section class="project-hero">
+        <div class="section-shell project-hero-inner">
+          <div class="project-breadcrumb"><a href={base}>HOME</a><span>/</span><a href={`${base}#work`}>PROJECTS</a><span>/</span><span>{project.code}</span></div>
+          <div class="project-eyebrow">{detail.eyebrow} <span>— {String(index + 1).padStart(2, '0')} / {String(projects.length).padStart(2, '0')}</span></div>
+          <h1>{project.name}</h1>
+          <p class="project-thesis">{detail.thesis}</p>
+          <div class="project-hero-actions">
+            <a class="button button-primary" href={project.url} target="_blank" rel="noreferrer">Explore project source <span>↗</span></a>
+            <a class="button button-quiet" href={`${base}#work`}>All projects <span>↗</span></a>
+          </div>
+          <div class="project-meta-strip"><span>FIELD <strong>{project.category}</strong></span><span>FOCUS <strong>{project.tags.slice(0, 3).join(' · ')}</strong></span><span>PROJECT <strong>{String(index + 1).padStart(2, '0')} / {String(projects.length).padStart(2, '0')}</strong></span></div>
+        </div>
+      </section>
+      <section class="section-shell project-content">
+        <div class="project-main-copy">
+          <div class="section-kicker"><span>01</span> / INTRODUCTION</div>
+          <h2>What it is.<br /><em>Why it exists.</em></h2>
+          <p>{detail.overview}</p>
+          <div class="project-rationale">
+            <div class="section-kicker"><span>02</span> / THE THINKING</div>
+            <h2>The problem<br /><em>worth exploring.</em></h2>
+            <p>{detail.rationale}</p>
+          </div>
+        </div>
+        <aside class="project-side">
+          <div class="section-kicker"><span>03</span> / DESIGN TERRITORY</div>
+          <h3>Areas of focus</h3>
+          <ul class="project-focus-list">{detail.focus.map((item) => <li>{item}</li>)}</ul>
+          <div class="tag-list" style="margin-top:22px">{project.tags.map((tag) => <span>{tag}</span>)}</div>
+        </aside>
+      </section>
+      <section class="project-questions">
+        <div class="section-shell">
+          <div class="section-kicker"><span>04</span> / OPEN QUESTIONS</div>
+          <h2>Questions that shape the work.</h2>
+          <div class="project-question-grid">
+            {detail.questions.map((question, i) => <div class="project-question"><span>QUESTION / 0{i + 1}</span>{question}</div>)}
+          </div>
+        </div>
+      </section>
+      <div class="section-shell project-bottom-nav">
+        <a class="back-home" href={`${base}#work`}>← RETURN TO SELECTED WORK</a>
+        <a href={project.url} target="_blank" rel="noreferrer">OPEN SOURCE REPOSITORY ↗</a>
+      </div>
+    </main>
+    <footer class="site-footer"><a class="footer-brand" href={base}>CP<span>.</span></a><span>© {new Date().getFullYear()} Craig Peacock</span><span>Independent thought. Coherent systems. Useful consequences.</span><a href={base}>HOME ↑</a></footer>
+    <script>
+      const header = document.querySelector('.site-header');
+      const menu = document.querySelector('.menu-toggle');
+      const nav = document.querySelector('.desktop-nav');
+      const progress = document.querySelector('.scroll-progress');
+      menu?.addEventListener('click', () => {
+        const open = menu.getAttribute('aria-expanded') !== 'true';
+        menu.setAttribute('aria-expanded', String(open));
+        nav?.classList.toggle('nav-open', open);
+        document.body.classList.toggle('menu-open', open);
+      });
+      nav?.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => {
+        menu?.setAttribute('aria-expanded', 'false');
+        nav.classList.remove('nav-open');
+        nav.querySelectorAll('details[open]').forEach((item) => item.removeAttribute('open'));
+        document.body.classList.remove('menu-open');
+      }));
+      const updateScroll = () => {
+        const max = document.documentElement.scrollHeight - window.innerHeight;
+        if (progress) progress.style.transform = `scaleX(${max > 0 ? window.scrollY / max : 0})`;
+        header?.classList.toggle('is-scrolled', window.scrollY > 24);
+      };
+      window.addEventListener('scroll', updateScroll, { passive: true });
+      updateScroll();
+    </script>
+  </body>
+</html>
