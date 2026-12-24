@@ -17,7 +17,8 @@ type Bird = {
 };
 
 type WingSurface = {
-  mesh: THREE.Mesh;
+  mesh: THREE.Group;
+  surface: THREE.Mesh;
   positions: Float32Array;
   flex: Float32Array;
   previousFlex: Float32Array;
@@ -34,27 +35,40 @@ const wrapAngle = (angle: number) => {
   return angle;
 };
 
+function makeFeather(length: number, width: number, material: THREE.Material) {
+  const shape = new THREE.Shape();
+  shape.moveTo(-width * 0.5, 0);
+  shape.bezierCurveTo(-width * 0.62, length * 0.28, -width * 0.28, length * 0.82, 0, length);
+  shape.bezierCurveTo(width * 0.28, length * 0.82, width * 0.62, length * 0.28, width * 0.5, 0);
+  shape.closePath();
+  return new THREE.Mesh(new THREE.ShapeGeometry(shape, 8), material);
+}
+
 function makeWing(side: 1 | -1, material: THREE.Material): WingSurface {
-  // A structured surface grid permits the outer wing to flex independently
-  // of the shoulder. The span nodes behave as damped spring masses.
-  const spanSegments = 18;
-  const chordSegments = 8;
+  // Oehme–Kitzler avian chord distribution: near-constant inner wing,
+  // tapering smoothly through the hand to the primary-feather tips.
+  const spanSegments = 32;
+  const chordSegments = 12;
   const positions = new Float32Array((spanSegments + 1) * (chordSegments + 1) * 3);
   const indices: number[] = [];
   const flex = new Float32Array(spanSegments + 1);
   const previousFlex = new Float32Array(spanSegments + 1);
   const flexVelocity = new Float32Array(spanSegments + 1);
 
+  const profile = (u: number) => u <= 0.5 ? 1 : 4 * u * (1 - u);
+  const leadingEdge = (u: number) => 4 - 8 * u - 5 * u * u;
+
   for (let span = 0; span <= spanSegments; span++) {
     const u = span / spanSegments;
-    const leading = 5 - 25 * u;
-    const trailing = -7 + 12 * u;
+    const chordLength = 20 * profile(u);
+    const leading = leadingEdge(u);
+    const trailing = leading - chordLength;
     for (let chord = 0; chord <= chordSegments; chord++) {
       const v = chord / chordSegments;
       const index = (span * (chordSegments + 1) + chord) * 3;
       positions[index] = leading + (trailing - leading) * v;
       positions[index + 1] = side * 36 * u;
-      positions[index + 2] = Math.sin(Math.PI * v) * Math.sin(Math.PI * u) * 0.7;
+      positions[index + 2] = Math.sin(Math.PI * v) * Math.sin(Math.PI * u) * 0.8;
     }
   }
 
@@ -70,10 +84,34 @@ function makeWing(side: 1 | -1, material: THREE.Material): WingSurface {
   geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3).setUsage(THREE.DynamicDrawUsage));
   geometry.setIndex(indices);
   geometry.computeVertexNormals();
-  const mesh = new THREE.Mesh(geometry, material);
-  mesh.castShadow = false;
-  mesh.frustumCulled = false;
-  return { mesh, positions, flex, previousFlex, flexVelocity, spanSegments, chordSegments, side };
+  const surface = new THREE.Mesh(geometry, material);
+  surface.castShadow = false;
+  surface.frustumCulled = false;
+
+  const mesh = new THREE.Group();
+  mesh.add(surface);
+
+  // Secondary feathers overlap along the trailing edge of the ulna.
+  for (let i = 0; i < 8; i++) {
+    const u = 0.12 + i * 0.062;
+    const feather = makeFeather(8.5 - i * 0.22, 3.0, material);
+    feather.position.set(leadingEdge(u) - 9.5, side * 36 * u, 0.12);
+    feather.rotation.z = side * (0.92 + i * 0.025);
+    mesh.add(feather);
+  }
+
+  // Primaries fan from the hand; their staggered tips create the characteristic
+  // fingered outer edge instead of a blunt triangular or scalloped membrane.
+  for (let i = 0; i < 9; i++) {
+    const t = i / 8;
+    const u = 0.57 + t * 0.31;
+    const feather = makeFeather(13.5 - t * 2.1, 3.25 - t * 0.55, material);
+    feather.position.set(leadingEdge(u) - 3.2, side * 36 * u, 0.2);
+    feather.rotation.z = side * (0.12 + t * 0.62);
+    mesh.add(feather);
+  }
+
+  return { mesh, surface, positions, flex, previousFlex, flexVelocity, spanSegments, chordSegments, side };
 }
 
 function deformWing(
@@ -95,10 +133,10 @@ function deformWing(
   for (let span = 0; span <= spanSegments; span++) {
     const u = span / spanSegments;
     const target = u * u * (
-      Math.sin(phase - u * 0.95) * (0.9 + speedFactor * 0.12)
-      - Math.sin(phase) * 0.55
-      + strokeAcceleration * 0.0018
-      + bank * 0.42
+      Math.sin(phase - u * 0.72) * (0.16 + speedFactor * 0.035)
+      - Math.sin(phase) * 0.08
+      + strokeAcceleration * 0.00035
+      + bank * 0.08
     );
     const left = previousFlex[Math.max(0, span - 1)];
     const right = previousFlex[Math.min(spanSegments, span + 1)];
@@ -110,22 +148,21 @@ function deformWing(
 
   for (let span = 0; span <= spanSegments; span++) {
     const u = span / spanSegments;
-    const leading = 5 - 25 * u;
-    const trailing = -7 + 12 * u;
+    const leading = 4 - 8 * u - 5 * u * u;
+    const trailing = leading - 20 * (u <= 0.5 ? 1 : 4 * u * (1 - u));
     for (let chord = 0; chord <= chordSegments; chord++) {
       const v = chord / chordSegments;
       const index = (span * (chordSegments + 1) + chord) * 3;
-      const camber = Math.sin(Math.PI * v) * Math.sin(Math.PI * u) * (0.7 + speedFactor * 0.35);
-      const featherRipple = Math.sin(u * 31 + phase * 0.7) * Math.pow(u, 2) * 0.22 * v;
-      positions[index] = leading + (trailing - leading) * v + flex[span] * u * 1.8 * (v - 0.35);
+      const camber = Math.sin(Math.PI * v) * Math.sin(Math.PI * u) * (0.8 + speedFactor * 0.12);
+      positions[index] = leading + (trailing - leading) * v + flex[span] * u * 0.35 * (v - 0.35);
       positions[index + 1] = side * 36 * u;
-      positions[index + 2] = camber + flex[span] * 7 + featherRipple;
+      positions[index + 2] = camber + flex[span] * 1.2;
     }
   }
 
-  const attribute = wing.mesh.geometry.getAttribute('position') as THREE.BufferAttribute;
+  const attribute = wing.surface.geometry.getAttribute('position') as THREE.BufferAttribute;
   attribute.needsUpdate = true;
-  wing.mesh.geometry.computeVertexNormals();
+  wing.surface.geometry.computeVertexNormals();
 }
 
 function createBird(index: number, x: number, y: number): Bird {
