@@ -224,10 +224,12 @@ function createBird(index: number, x: number, y: number): Bird {
   root.add(leftWing, rightWing);
 
   root.scale.setScalar(0.78 + (index % 4) * 0.075);
+  const initialHeading = index * 2.399 + (Math.random() - 0.5) * 1.8;
+  const initialSpeed = 0.55 + Math.random() * 0.45;
   return {
     root, leftWing, rightWing, leftSurface, rightSurface, x, y,
-    vx: Math.cos(index * 2.399 + (Math.random() - 0.5) * 1.8) * (0.55 + Math.random() * 0.45),
-    vy: Math.sin(index * 2.399 + (Math.random() - 0.5) * 1.8) * (0.55 + Math.random() * 0.45),
+    vx: Math.cos(initialHeading) * initialSpeed,
+    vy: Math.sin(initialHeading) * initialSpeed,
     phase: index * 2.399,
     heading: 0,
     previousHeading: 0,
@@ -319,7 +321,7 @@ export function initMurmuration(canvas: HTMLCanvasElement) {
     // neighbours. There is deliberately no shared heading or rigid group target.
     flock.forEach((bird, index) => {
       let sx = 0, sy = 0, ax = 0, ay = 0, nx = 0, ny = 0;
-      let neighbours = 0, alignmentCount = 0, separationCount = 0;
+      let neighbours = 0, alignmentCount = 0;
       const neighbourDistances: { bird: Bird; distance: number }[] = [];
       for (let j = 0; j < flock.length; j++) {
         if (j === index) continue;
@@ -339,7 +341,6 @@ export function initMurmuration(canvas: HTMLCanvasElement) {
           const pressure = (48 - d) / 48;
           sx -= ox / d * pressure * pressure;
           sy -= oy / d * pressure * pressure;
-          separationCount++;
         }
         if (d < 150) {
           const w = 1 - d / 150;
