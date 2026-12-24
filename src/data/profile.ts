@@ -1,16 +1,16 @@
 export const profile = {
   name: 'Craig Peacock',
-  role: 'Independent systems architect · Technologist · Entrepreneur',
+  role: 'Technology executive · Systems architect · Venture builder',
   location: 'South Africa',
-  headline: 'I build the systems beneath the systems.',
+  headline: 'I build systems that turn difficult ideas into useful infrastructure.',
   introduction:
-    'I work across foundational computation, intelligent software, financial infrastructure and venture creation. My work moves between abstract models and working systems: defining the semantics, engineering the machinery, and finding the commercial shape that makes the result useful.',
+    'I work at the intersection of business strategy, systems architecture, financial technology and advanced computing. I move between abstract models and working systems: defining the semantics, engineering the machinery, and shaping products and ventures that solve consequential problems.',
   thesis:
     'The interesting opportunity is rarely to make yesterday’s architecture marginally better. It is to question the assumptions that made that architecture inevitable in the first place.',
   biography: [
-    'I am an independent technologist, systems architect and business executive. My work spans low-level software and infrastructure, distributed systems, AI-native engineering, financial technology, digital platforms and experimental computational research.',
-    'I am drawn to foundational questions: what computation means, how intelligent behaviour emerges, how complex systems coordinate, how trust and authority should be represented, and how abstract models can be made executable and testable.',
-    'I approach business and engineering as complementary disciplines. Architecture without manifestation is an elegant abstraction; execution without architecture is expensive improvisation. I want to build things that work, endure, and create economic value.',
+    'I am a technology executive, independent systems architect and venture builder. My work spans commercial technology, financial infrastructure, low-level software, distributed systems, AI-native engineering, digital platforms and experimental computational research. I am interested not only in how systems are engineered, but in how they become useful products, durable businesses and sources of operating leverage.',
+    'My commercial work includes financial and digital infrastructure, payment and insurance workflows, automation and platform development. Alongside that work, I pursue foundational questions: what computation means, how intelligent behaviour emerges, how complex systems coordinate, how trust and authority should be represented, and how abstract models can be made executable and testable.',
+    'I approach business and engineering as complementary disciplines. Architecture without manifestation is an elegant abstraction; execution without architecture is expensive improvisation. I favour rigorous engineering, measurable outcomes and commercially meaningful innovation over technological fashion. The objective is to build things that work, endure, create economic value and expand what becomes possible.',
   ],
 };
 
@@ -91,10 +91,10 @@ export const projects = [
     name: 'Hyrx++',
     code: 'Computational object runtime',
     category: 'Distributed systems',
-    description: 'A computational-object runtime coordinating object identity, Principal authority, grants, representations and provider lifecycle. SFTP is a first-class interface over the same runtime semantics.',
+    description: 'A computational-object runtime coordinating object identity, Principal authority, grants, representations and provider lifecycle. SFTP is a first-class interface over the same runtime semantics, rather than a detached file-transfer product.',
     tags: ['Identity', 'Federation', 'Authorisation', 'Mojo'],
     url: 'https://github.com/zharia',
-    featured: false,
+    featured: true,
   },
   {
     name: 'MojoTUI',
@@ -181,19 +181,19 @@ export const projects = [
     name: 'Byte Money',
     code: 'BuildTech',
     category: 'Platforms & ventures',
-    description: 'A technology venture exploring the infrastructure beneath financial and industrial systems, from software platforms to automation and simulation.',
-    tags: ['BuildTech', 'FinTech', 'Automation', 'Simulation'],
+    description: 'A technology venture working across financial and industrial systems, including payment orchestration, insurance workflows, risk-oriented automation and the software infrastructure that connects complex business processes.',
+    tags: ['FinTech', 'Payments', 'Insurance', 'Automation'],
     url: 'https://bytemoney.co.za',
-    featured: false,
+    featured: true,
   },
   {
     name: 'AstraSwitch',
     code: 'Financial infrastructure',
     category: 'Financial technology',
-    description: 'A financial infrastructure concept focused on secure digital-asset services and the needs of professional intermediaries.',
+    description: 'A financial infrastructure venture concept focused on secure digital-asset services, robust transaction infrastructure and the operational needs of professional intermediaries.',
     tags: ['Digital assets', 'Ledgers', 'Security', 'Financial services'],
     url: 'https://astraswitch.africa',
-    featured: false,
+    featured: true,
   },
   {
     name: 'Veylix',
