@@ -212,3 +212,38 @@ export const capabilities = [
   { group: 'Application & simulation', items: ['Node.js', 'React', 'Bevy', 'Three.js', 'Physics engines', 'Agent systems'] },
   { group: 'Business & finance', items: ['Accounting systems', 'Payments', 'Financial APIs', 'Digital assets', 'Marketplaces', 'Product strategy'] },
 ];
+
+export const favouriteLanguages = [
+  {
+    name: 'Mojo',
+    mark: 'MO',
+    kind: 'PERFORMANCE · SYSTEMS · AI',
+    description: 'A language I find compelling for high-performance systems work: it reaches towards low-level control while retaining a modern, expressive programming model and a close relationship with the Python ecosystem.',
+    character: 'Performance without surrendering expressiveness.',
+    accent: 'mojo',
+  },
+  {
+    name: 'TypeScript',
+    mark: 'TS',
+    kind: 'APPLICATIONS · PLATFORMS · TOOLING',
+    description: 'A practical language for building substantial applications and developer platforms. Its type system makes contracts explicit and helps keep complexity tractable as systems grow.',
+    character: 'Strong contracts across a broad application landscape.',
+    accent: 'typescript',
+  },
+  {
+    name: 'Kotlin',
+    mark: 'Kt',
+    kind: 'EXPRESSIVE · CONCISE · MULTI-PARADIGM',
+    description: 'An elegant, pragmatic language whose expressive type system and concise syntax make it attractive for building robust software without unnecessary ceremony.',
+    character: 'Clarity and expressive power in balance.',
+    accent: 'kotlin',
+  },
+  {
+    name: 'C',
+    mark: 'C',
+    kind: 'FOUNDATIONS · CONTROL · COMPUTATION',
+    description: 'The enduring language of explicitness: close to the machine, economical in its abstractions, and invaluable for understanding memory, execution and the foundations on which higher-level systems depend.',
+    character: 'The machine, made legible.',
+    accent: 'c',
+  },
+];
