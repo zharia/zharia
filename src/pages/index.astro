@@ -545,31 +545,46 @@ const stockImage = (id, width = 900) => `https://images.unsplash.com/${id}?auto=
             boid.y += boid.vy * delta;
           }
 
-          for (let i = 0; i < flock.length; i++) {
-            for (let j = i + 1; j < flock.length; j++) {
-              const a = flock[i], b = flock[j];
-              const distance = Math.hypot(a.x - b.x, a.y - b.y);
-              if (distance < 112) {
-                const alpha = (1 - distance / 112) * 0.12 * fade;
-                boidContext.strokeStyle = 'rgba(126, 190, 245,' + alpha + ')';
-                boidContext.lineWidth = 0.7;
-                boidContext.beginPath();
-                boidContext.moveTo(a.x, a.y);
-                boidContext.lineTo(b.x, b.y);
-                boidContext.stroke();
-              }
-            }
-          }
+          // Render each agent as a tiny swept-wing bird, not a node in a graph.
           flock.forEach((boid, index) => {
-            const alpha = (0.22 + (index % 3) * 0.08) * fade;
+            const heading = Math.atan2(boid.vy, boid.vx);
+            const speed = Math.hypot(boid.vx, boid.vy);
+            const alpha = (0.34 + (index % 3) * 0.07) * fade;
+            const wingBeat = Math.sin(now * 0.006 + boid.phase) * 0.12;
+            boidContext.save();
+            boidContext.translate(boid.x, boid.y);
+            boidContext.rotate(heading);
+            boidContext.scale(1, 0.88 + wingBeat);
             boidContext.beginPath();
-            boidContext.arc(boid.x, boid.y, index === 0 ? 2.2 : 1.45, 0, Math.PI * 2);
-            boidContext.fillStyle = 'rgba(164, 211, 255,' + alpha + ')';
-            boidContext.shadowBlur = 9;
-            boidContext.shadowColor = 'rgba(94, 166, 232,' + (0.16 * fade) + ')';
+            // Forked tail, tapered body and two swept wings: a deliberately abstract swallow.
+            boidContext.moveTo(-7, 0);
+            boidContext.lineTo(-11, -2.8);
+            boidContext.lineTo(-9, 0);
+            boidContext.lineTo(-11, 2.8);
+            boidContext.lineTo(-7, 0.9);
+            boidContext.quadraticCurveTo(-2, 1.2, 6.5, 0);
+            boidContext.quadraticCurveTo(2.5, -0.8, -0.8, -1.1);
+            boidContext.quadraticCurveTo(-2.5, -4.8, -5.5, -6.4);
+            boidContext.quadraticCurveTo(-1.2, -5.2, 2.2, -2.2);
+            boidContext.quadraticCurveTo(5, -1.1, 6.5, 0);
+            boidContext.quadraticCurveTo(5, 1.1, 2.2, 2.2);
+            boidContext.quadraticCurveTo(-1.2, 5.2, -5.5, 6.4);
+            boidContext.quadraticCurveTo(-2.5, 4.8, -0.8, 1.1);
+            boidContext.quadraticCurveTo(2.5, 0.8, 6.5, 0);
+            boidContext.closePath();
+            boidContext.fillStyle = 'rgba(174, 216, 255,' + alpha + ')';
+            boidContext.shadowBlur = 7;
+            boidContext.shadowColor = 'rgba(94, 166, 232,' + (0.18 * fade) + ')';
             boidContext.fill();
+            // A faint central body catches light as the flock banks.
+            boidContext.beginPath();
+            boidContext.moveTo(-5.5, 0);
+            boidContext.quadraticCurveTo(0, -0.8, 6.5, 0);
+            boidContext.quadraticCurveTo(0, 0.8, -5.5, 0);
+            boidContext.fillStyle = 'rgba(226, 240, 255,' + (alpha * 0.7) + ')';
+            boidContext.fill();
+            boidContext.restore();
           });
-          boidContext.shadowBlur = 0;
           frame = requestAnimationFrame(drawFlock);
         };
         resizeBoids();
