@@ -463,3 +463,82 @@ h1, h2, h3, p { margin-top: 0; }
   .language-logo-mojo b { font-size:52px; }
   .language-logo-typescript,.language-logo-kotlin,.language-logo-c { width:118px; height:118px; }
 }
+
+
+/* ---------- open-space parallax interludes ---------- */
+.parallax-breather {
+  position:relative;
+  isolation:isolate;
+  display:flex;
+  min-height:clamp(440px,58vw,700px);
+  align-items:center;
+  overflow:hidden;
+  margin-block:clamp(24px,4vw,58px);
+  border-block:1px solid rgba(153,190,222,.13);
+  background:#081725;
+}
+.parallax-image {
+  position:absolute;
+  z-index:-2;
+  inset:-9% 0;
+  background-position:center 48%;
+  background-size:cover;
+  transform:translate3d(0,0,0);
+  will-change:transform;
+}
+.parallax-horizon .parallax-image {
+  background-image:linear-gradient(90deg,rgba(4,13,22,.18),rgba(4,13,22,.08)),url('https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?auto=format&fit=crop&w=2400&q=88');
+}
+.parallax-expanse .parallax-image {
+  background-image:linear-gradient(90deg,rgba(4,13,22,.12),rgba(4,13,22,.24)),url('https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=2400&q=88');
+}
+.parallax-breather::before {
+  content:'';
+  position:absolute;
+  z-index:-1;
+  inset:0;
+  background:linear-gradient(90deg,rgba(3,11,19,.78) 0%,rgba(3,11,19,.42) 48%,rgba(3,11,19,.08) 100%),linear-gradient(0deg,rgba(3,11,19,.3),transparent 40%,rgba(3,11,19,.15));
+}
+.parallax-content {
+  width:min(1180px,calc(100% - 64px));
+  margin-inline:auto;
+  padding-block:100px;
+}
+.parallax-content-right { text-align:right; }
+.parallax-content-right .parallax-coordinate { margin-left:auto; }
+.parallax-kicker,.parallax-coordinate {
+  display:block;
+  color:#c1d8ed;
+  font:9px var(--mono);
+  letter-spacing:.19em;
+  text-shadow:0 2px 18px rgba(0,0,0,.45);
+}
+.parallax-statement {
+  max-width:900px;
+  margin:30px 0 34px;
+  color:#f1f6fb;
+  font:600 clamp(42px,7.2vw,92px)/.99 var(--display);
+  letter-spacing:-.075em;
+  text-shadow:0 4px 35px rgba(0,0,0,.3);
+}
+.parallax-statement em { color:#a9d3ff; font-style:normal; }
+.parallax-coordinate {
+  width:max-content;
+  padding-top:14px;
+  border-top:1px solid rgba(224,239,251,.55);
+  color:#d3e2ef;
+  font-size:8px;
+}
+@media (min-width:701px) and (prefers-reduced-motion:no-preference) {
+  .parallax-image { background-attachment:fixed; }
+}
+@media (max-width:700px) {
+  .parallax-breather { min-height:440px; margin-block:15px; }
+  .parallax-image { inset:0; background-attachment:scroll; }
+  .parallax-breather::before { background:linear-gradient(90deg,rgba(3,11,19,.68),rgba(3,11,19,.18)),linear-gradient(0deg,rgba(3,11,19,.35),transparent); }
+  .parallax-content { width:calc(100% - 42px); padding-block:70px; }
+  .parallax-statement { font-size:clamp(42px,11vw,64px); }
+}
+@media (prefers-reduced-motion:reduce) {
+  .parallax-image { background-attachment:scroll; }
+}
