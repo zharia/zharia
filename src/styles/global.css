@@ -427,3 +427,39 @@ h1, h2, h3, p { margin-top: 0; }
   .language-character { align-items:flex-start; flex-direction:column; gap:8px; }
   .language-character strong { text-align:left; }
 }
+
+
+/* ---------- language identities: brand-led editorial showcase ---------- */
+.languages-section { position:relative; }
+.language-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; border:0; }
+.language-card { min-height:440px; padding:25px 30px 26px; border:1px solid color-mix(in srgb,var(--language-accent) 27%,transparent); background:radial-gradient(ellipse at 76% 40%,color-mix(in srgb,var(--language-accent) 15%,transparent),transparent 58%),linear-gradient(145deg,rgba(17,39,59,.92),rgba(5,15,25,.96)); }
+.language-card::after { width:310px; height:310px; right:-130px; top:-150px; border-color:color-mix(in srgb,var(--language-accent) 35%,transparent); box-shadow:0 0 0 34px color-mix(in srgb,var(--language-accent) 5%,transparent),0 0 0 75px color-mix(in srgb,var(--language-accent) 3%,transparent); }
+.language-card:hover { transform:translateY(-5px); border-color:color-mix(in srgb,var(--language-accent) 65%,transparent); box-shadow:0 22px 55px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.06); }
+.language-card-top { align-items:center; }
+.language-card-top .language-kind { max-width:70%; text-align:right; }
+.language-brand { position:relative; z-index:2; display:flex; align-items:center; justify-content:center; min-height:178px; margin:5px 0 15px; text-decoration:none; }
+.language-logo { display:block; width:124px; height:124px; filter:drop-shadow(0 18px 28px color-mix(in srgb,var(--language-accent) 22%,transparent)); transition:transform .35s cubic-bezier(.2,.8,.2,1),filter .35s; }
+.language-brand:hover .language-logo { transform:translateY(-7px) scale(1.08) rotate(-2deg); filter:drop-shadow(0 25px 35px color-mix(in srgb,var(--language-accent) 42%,transparent)); }
+.language-logo-mojo { width:auto; height:auto; display:flex; align-items:center; gap:10px; color:#fff; font:800 clamp(58px,7vw,88px)/1 var(--display); letter-spacing:-.085em; }
+.language-logo-mojo b { font-size:clamp(48px,6vw,72px); filter:drop-shadow(0 0 25px rgba(255,117,52,.45)); }
+.language-logo-typescript { width:132px; height:132px; }
+.language-logo-kotlin { width:142px; height:142px; filter:drop-shadow(0 18px 28px rgba(127,82,255,.3)); }
+.language-logo-c { width:145px; height:145px; }
+.language-card-body { max-width:560px; }
+.language-card h3 { margin:0 0 12px; font-size:clamp(31px,3.3vw,42px); }
+.language-card p { max-width:520px; font-size:12px; }
+.language-character { margin-top:25px; }
+.language-footnote { margin:18px 0 0; color:#627b91; font:8px var(--mono); letter-spacing:.04em; }
+.language-mojo { --language-accent:#ff8b56; }
+.language-typescript { --language-accent:#3178c6; }
+.language-kotlin { --language-accent:#a77aff; }
+.language-c { --language-accent:#a8b9cc; }
+@media (max-width:700px) {
+  .language-grid { grid-template-columns:1fr; gap:10px; }
+  .language-card { min-height:390px; padding:21px 20px; }
+  .language-brand { min-height:150px; }
+  .language-logo { width:112px; height:112px; }
+  .language-logo-mojo { font-size:62px; }
+  .language-logo-mojo b { font-size:52px; }
+  .language-logo-typescript,.language-logo-kotlin,.language-logo-c { width:118px; height:118px; }
+}
