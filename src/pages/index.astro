@@ -142,6 +142,52 @@ const stockImage = (id, width = 900) => `https://images.unsplash.com/${id}?auto=
         </div>
       </section>
 
+      <section class="project-gallery-section" id="project-gallery" data-project-gallery tabindex="0" aria-labelledby="gallery-heading">
+        <div class="section-shell">
+          <div class="gallery-heading-row">
+            <div>
+              <div class="section-kicker"><span>01</span> / THE PROJECT COLLECTION</div>
+              <h2 id="gallery-heading">A living gallery<br /><em>of ideas in motion.</em></h2>
+            </div>
+            <p>Move through the collection. Each project is a different point of departure: a system to build, a question to formalise, or a possibility worth making real.</p>
+          </div>
+          <script type="application/json" data-gallery-projects>{JSON.stringify(projects.map((project) => ({
+            name: project.name,
+            code: project.code,
+            category: project.category,
+            description: project.description,
+            href: \`\${base}projects/\${project.slug}/\`,
+          })))}</script>
+          <div class="project-gallery-layout">
+            <div class="gallery-copy-panel">
+              <div class="gallery-live-label"><span class="gallery-live-dot"></span> INTERACTIVE PROJECT INDEX</div>
+              <div class="gallery-number" data-gallery-count>01 / 14</div>
+              <div class="gallery-category" data-gallery-category>{projects[0].category.toUpperCase()}</div>
+              <h3 data-gallery-title>{projects[0].name}</h3>
+              <p data-gallery-description>{projects[0].description}</p>
+              <a class="button button-primary gallery-open-link" data-gallery-link href={\`\${base}projects/\${projects[0].slug}/\`}>Enter project <span>↗</span></a>
+              <div class="gallery-controls">
+                <button type="button" data-gallery-previous aria-label="Previous project">←</button>
+                <button type="button" data-gallery-next aria-label="Next project">→</button>
+                <span>DRAG · SELECT · EXPLORE</span>
+              </div>
+            </div>
+            <div class="gallery-canvas-wrap">
+              <canvas aria-label="Three-dimensional rotating gallery of projects. Drag to rotate, or use the previous and next controls." role="img"></canvas>
+              <div class="gallery-canvas-orbit orbit-a"></div>
+              <div class="gallery-canvas-orbit orbit-b"></div>
+              <span class="gallery-canvas-caption">FIG. 02 — A SYSTEM OF POSSIBILITIES</span>
+            </div>
+          </div>
+          <div class="project-gallery-fallback" aria-label="Browse projects">
+            {projects.map((project, index) => (
+              <button type="button" data-gallery-index={index} class={index === 0 ? 'is-active' : ''}>
+                <span>{String(index + 1).padStart(2, '0')}</span>{project.name}
+              </button>
+            ))}
+          </div>
+        </div>
+      </section>
       <section class="section-shell about-section" id="about">
         <div class="section-heading">
           <div class="section-kicker"><span>01</span> / THE PERSON</div>
@@ -284,6 +330,7 @@ const stockImage = (id, width = 900) => `https://images.unsplash.com/${id}?auto=
     </footer>
 
     <script>
+      import '../scripts/project-gallery.js';
       const header = document.querySelector('.site-header');
       const menu = document.querySelector('.menu-toggle');
       const nav = document.querySelector('.desktop-nav');
