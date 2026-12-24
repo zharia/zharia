@@ -36,31 +36,50 @@ const caseStudySlug = caseStudySlugs[slug];
     <div class="noise" aria-hidden="true"></div>
     <div class="scroll-progress" aria-hidden="true"></div>
     <header class="site-header">
-      <a class="brand" href={base} aria-label="Home">
+      <a class="brand" href={base} aria-label="Portfolio home">
         <span class="brand-mark">CP<span>.</span></span>
         <span class="brand-copy">CRAIG PEACOCK<small>INDEPENDENT SYSTEMS ARCHITECT</small></span>
       </a>
       <nav class="desktop-nav" aria-label="Main navigation">
-        <a href={`${base}#about`}>Profile</a>
-        <a href={`${base}#disciplines`}>Practice</a>
-        <details class="nav-projects" open={false}>
-          <summary>Projects <span class="nav-chevron">⌄</span></summary>
-          <div class="nav-project-panel">
-            <div class="nav-panel-heading"><span>THE WORK</span><a href={`${base}#work`}>View all projects ↗</a></div>
-            <div class="nav-project-list">
-              {projects.map((item, i) => (
-                <a class="nav-project-link" href={`${base}projects/${slugify(item.name)}/`} aria-current={item.name === project.name ? 'page' : undefined}>
-                  <span class="nav-project-number">{String(i + 1).padStart(2, '0')}</span>
-                  <span class="nav-project-copy"><strong>{item.name}</strong><small>{item.category}</small></span>
-                  <span class="nav-project-arrow">↗</span>
-                </a>
-              ))}
+        <a class="nav-primary-link" href={`${base}#about`}>Profile</a>
+        <a class="nav-primary-link" href={`${base}#work`}>Work</a>
+        <a class="nav-primary-link" href={`${base}#ideas`}>Ideas</a>
+        <details class="nav-explore">
+          <summary>Explore <span class="nav-chevron">⌄</span></summary>
+          <div class="nav-explore-panel">
+            <div class="nav-explore-intro">
+              <span class="nav-explore-kicker">BEYOND THE PORTFOLIO</span>
+              <strong>Follow the ideas<br />where they lead.</strong>
+              <p>Research, experiments and the principles behind the work.</p>
+              <a href={`${base}#evidence`}>Selected evidence <span>↗</span></a>
+            </div>
+            <div class="nav-explore-group">
+              <span class="nav-explore-label">RESEARCH &amp; EXPERIMENTS</span>
+              <a class="nav-explore-item" href={`${base}murmuration/`}><span class="nav-explore-icon">↝</span><span><strong>Murmuration</strong><small>Emergence &amp; multiscale dynamics</small></span><span class="nav-explore-arrow">↗</span></a>
+              <a class="nav-explore-item" href={`${base}#investigations`}><span class="nav-explore-icon">⌁</span><span><strong>Investigations</strong><small>Questions currently in motion</small></span><span class="nav-explore-arrow">↗</span></a>
+              <a class="nav-explore-item" href={`${base}#case-studies`}><span class="nav-explore-icon">◫</span><span><strong>Case studies</strong><small>Reasoning, decisions &amp; evidence</small></span><span class="nav-explore-arrow">↗</span></a>
+            </div>
+            <div class="nav-explore-group">
+              <span class="nav-explore-label">THE PRACTICE</span>
+              <a class="nav-explore-item" href={`${base}#principles`}><span class="nav-explore-icon">◇</span><span><strong>Principles</strong><small>How I approach difficult work</small></span><span class="nav-explore-arrow">↗</span></a>
+              <a class="nav-explore-item" href={`${base}#disciplines`}><span class="nav-explore-icon">◎</span><span><strong>Disciplines</strong><small>The wider professional field</small></span><span class="nav-explore-arrow">↗</span></a>
+            </div>
+            <div class="nav-explore-projects">
+              <div class="nav-explore-projects-head"><span class="nav-explore-label">SELECTED PROJECTS</span><a href={`${base}#work`}>All work ↗</a></div>
+              <div class="nav-explore-project-grid">
+                {projects.filter((item) => item.featured).slice(0, 6).map((item, i) => (
+                  <a href={`${base}projects/${slugify(item.name)}/`} aria-current={item.name === project.name ? 'page' : undefined}><span>{String(i + 1).padStart(2, '0')}</span>{item.name}<b>↗</b></a>
+                ))}
+              </div>
             </div>
           </div>
         </details>
-        <a href={`${base}#principles`}>Principles</a>
       </nav>
-      <div class="header-actions"><button class="menu-toggle" aria-label="Open navigation" aria-expanded="false"><span></span><span></span></button></div>
+      <div class="header-actions">
+        <a class="header-github" href="https://github.com/zharia" target="_blank" rel="noreferrer" aria-label="GitHub profile">GH</a>
+        <a class="header-connect" href="https://www.linkedin.com/in/craig-peacock-65501426/" target="_blank" rel="noreferrer">Let’s connect <span>↗</span></a>
+        <button class="menu-toggle" aria-label="Open navigation" aria-expanded="false"><span></span><span></span></button>
+      </div>
     </header>
     <main class={`project-page project-theme-${categoryClass}`}>
       <section class="project-hero">
