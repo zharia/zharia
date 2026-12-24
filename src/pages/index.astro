@@ -478,7 +478,9 @@ const stockImage = (id, width = 900) => `https://images.unsplash.com/${id}?auto=
           phase: index * 0.9,
         }));
         const pointer = { x: window.innerWidth * 0.72, y: window.innerHeight * 0.34, active: false, lastMove: 0 };
-        const target = { x: pointer.x, y: pointer.y };
+        // The cursor influences a virtual shepherd, never the birds directly.
+        // A spring-damped shepherd trails the pointer and keeps moving after it stops.
+        const shepherd = { x: pointer.x, y: pointer.y, vx: 0, vy: 0 };
         let width = 0;
         let height = 0;
         let pixelRatio = 1;
@@ -507,37 +509,64 @@ const stockImage = (id, width = 900) => `https://images.unsplash.com/${id}?auto=
           const delta = Math.min((now - (lastFrame || now)) / 16.67, 2);
           lastFrame = now;
           const idle = now - pointer.lastMove > 1800;
-          const drift = idle ? 1 : 0.18;
-          const anchorX = pointer.x + Math.sin(now * 0.00034) * 24 * drift;
-          const anchorY = pointer.y + Math.cos(now * 0.00029) * 18 * drift;
-          target.x += (anchorX - target.x) * 0.026 * delta;
-          target.y += (anchorY - target.y) * 0.026 * delta;
-          const fade = pointer.active ? 1 : Math.max(0.18, 1 - (now - pointer.lastMove) / 5000);
+          const influence = pointer.active && !idle ? 1 : 0.22;
+          const wanderX = Math.sin(now * 0.00021) * 34;
+          const wanderY = Math.cos(now * 0.00017) * 27;
+          const shepherdGoalX = pointer.x * influence + (width * 0.72 + wanderX) * (1 - influence);
+          const shepherdGoalY = pointer.y * influence + (height * 0.34 + wanderY) * (1 - influence);
+          // A slow, damped spring creates a moving centre of interest rather than
+          // an instantaneous command broadcast to every member of the flock.
+          shepherd.vx += (shepherdGoalX - shepherd.x) * 0.00072 * delta;
+          shepherd.vy += (shepherdGoalY - shepherd.y) * 0.00072 * delta;
+          shepherd.vx *= Math.pow(0.91, delta);
+          shepherd.vy *= Math.pow(0.91, delta);
+          shepherd.x += shepherd.vx * delta;
+          shepherd.y += shepherd.vy * delta;
+          const fade = pointer.active ? 1 : Math.max(0.18, 1 - (now - pointer.lastMove) / 6500);
           boidContext.clearRect(0, 0, width, height);
 
           for (let i = 0; i < flock.length; i++) {
             const boid = flock[i];
-            let sepX = 0, sepY = 0, alignX = 0, alignY = 0, neighbours = 0;
+            let sepX = 0, sepY = 0, alignX = 0, alignY = 0;
+            let centreX = 0, centreY = 0, neighbours = 0;
             for (let j = 0; j < flock.length; j++) {
               if (i === j) continue;
               const other = flock[j];
               const dx = boid.x - other.x;
               const dy = boid.y - other.y;
               const distance = Math.hypot(dx, dy);
-              if (distance > 0 && distance < 42) {
-                sepX += dx / distance;
-                sepY += dy / distance;
+              if (distance > 0 && distance < 48) {
+                const pressure = (48 - distance) / 48;
+                sepX += (dx / distance) * pressure;
+                sepY += (dy / distance) * pressure;
               }
-              if (distance < 115) {
+              if (distance < 150) {
+                centreX += other.x;
+                centreY += other.y;
                 alignX += other.vx;
                 alignY += other.vy;
                 neighbours++;
               }
             }
-            const toX = target.x + Math.cos(boid.phase + now * 0.00042) * (30 + i * 3) - boid.x;
-            const toY = target.y + Math.sin(boid.phase + now * 0.00038) * (22 + i * 2) - boid.y;
-            boid.vx += (toX * 0.00115 + sepX * 0.035 + (neighbours ? (alignX / neighbours - boid.vx) * 0.018 : 0)) * delta;
-            boid.vy += (toY * 0.00115 + sepY * 0.035 + (neighbours ? (alignY / neighbours - boid.vy) * 0.018 : 0)) * delta;
+            // Local flocking dominates. The shepherd is only a gentle, distance-
+            // limited bias; individual wander prevents synchronised convergence.
+            let cohesionX = 0, cohesionY = 0, alignmentX = 0, alignmentY = 0;
+            if (neighbours) {
+              cohesionX = (centreX / neighbours - boid.x) * 0.00042;
+              cohesionY = (centreY / neighbours - boid.y) * 0.00042;
+              alignmentX = (alignX / neighbours - boid.vx) * 0.026;
+              alignmentY = (alignY / neighbours - boid.vy) * 0.026;
+            }
+            const shepherdDx = shepherd.x - boid.x;
+            const shepherdDy = shepherd.y - boid.y;
+            const shepherdDistance = Math.max(1, Math.hypot(shepherdDx, shepherdDy));
+            const shepherdWeight = Math.min(1, shepherdDistance / 260);
+            const shepherdX = (shepherdDx / shepherdDistance) * 0.00024 * shepherdWeight;
+            const shepherdY = (shepherdDy / shepherdDistance) * 0.00024 * shepherdWeight;
+            const wanderX = Math.sin(now * 0.0011 + boid.phase * 2.7) * 0.012;
+            const wanderY = Math.cos(now * 0.0009 + boid.phase * 3.1) * 0.012;
+            boid.vx += (sepX * 0.052 + cohesionX + alignmentX + shepherdX + wanderX) * delta;
+            boid.vy += (sepY * 0.052 + cohesionY + alignmentY + shepherdY + wanderY) * delta;
             const speed = Math.hypot(boid.vx, boid.vy);
             const maxSpeed = 1.05;
             if (speed > maxSpeed) { boid.vx = boid.vx / speed * maxSpeed; boid.vy = boid.vy / speed * maxSpeed; }
