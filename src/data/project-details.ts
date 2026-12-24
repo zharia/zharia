@@ -39,7 +39,7 @@ export const projectDetails = {
     focus: ['Spatial workspace organisation', 'Wayland and hardware-accelerated rendering', 'Persistent, isolated development contexts', 'Integration of desktop and development workflows'],
     questions: ['What should persist when a workspace is left and revisited?', 'How can spatial organisation improve context switching?', 'How should the compositor relate to isolated development environments?'],
   },
-  'ọ-run': {
+  'run': {
     eyebrow: 'PERSISTENT COMPUTING & OPERATING ENVIRONMENTS',
     thesis: 'A computer should remain the same computational entity even when the physical machine hosting it changes.',
     overview: 'Ọ̀run explores a different conception of the computer: not a device defined by one fixed collection of hardware, but a persistent computational identity with its own operating environment, state and capabilities. A compatible host supplies the resources needed to run it; it does not define what the computer is. The project is initially grounded in Redox OS and QEMU on x86-64, with the first usable path focused on a functioning guest, console access and filesystem operation.',
