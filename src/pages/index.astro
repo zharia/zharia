@@ -5,6 +5,25 @@ import { profile, principles, disciplines, projects, capabilities } from '../dat
 const categories = ['All work', ...new Set(projects.map((project) => project.category))];
 const featuredProjects = projects.filter((project) => project.featured);
 const base = import.meta.env.BASE_URL;
+const disciplineImages = [
+  'photo-1521737711867-e3b97375f902',
+  'photo-1518770660439-4636190af475',
+  'photo-1530026405186-ed1f139313f8',
+  'photo-1460925895917-afdab827c52f',
+  'photo-1589829545856-d10d557cf95f',
+  'photo-1635070041078-e363dbe005cb',
+];
+const projectImage = (project) => {
+  const name = project.name.toLowerCase();
+  if (name.includes('computational xenobiology')) return 'photo-1530026405186-ed1f139313f8';
+  if (name.includes('gtca')) return 'photo-1677442136019-21780ecad995';
+  if (name.includes('legal')) return 'photo-1589829545856-d10d557cf95f';
+  if (name.includes('sage') || name.includes('astra') || name.includes('byte money')) return 'photo-1460925895917-afdab827c52f';
+  if (name.includes('orrery')) return 'photo-1519608487953-e999c86e7455';
+  if (name.includes('compactfs')) return 'photo-1558494949-ef010cbdcc31';
+  return 'photo-1518770660439-4636190af475';
+};
+const stockImage = (id, width = 900) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${width}&q=82`;
 ---
 
 <!doctype html>
@@ -134,6 +153,10 @@ const base = import.meta.env.BASE_URL;
           <div class="discipline-grid">
             {disciplines.map((item) => (
               <article class="discipline-card">
+                <div class="discipline-image-wrap">
+                  <img class="discipline-image" src={stockImage(disciplineImages[Number(item.number) - 1], 900)} alt="" loading="lazy" />
+                  <span class="discipline-image-index">FIELD NOTE / {item.number}</span>
+                </div>
                 <div class="discipline-top"><span>{item.number}</span><span class="discipline-cross">↗</span></div>
                 <div class="discipline-kicker">{item.kicker}</div>
                 <h3>{item.title}</h3>
@@ -160,6 +183,10 @@ const base = import.meta.env.BASE_URL;
         <div class="project-grid">
           {projects.map((project, index) => (
             <article class="project-card" data-category={project.category}>
+              <div class="project-image-wrap">
+                <img class="project-image" src={stockImage(projectImage(project), 760)} alt="" loading="lazy" />
+                <span class="project-image-label">{project.category}</span>
+              </div>
               <div class="project-card-top"><span class="project-index">{String(index + 1).padStart(2, '0')} / {project.code}</span><span class="project-arrow">↗</span></div>
               <div class="project-category">{project.category}</div>
               <h3><a href={project.url} target="_blank" rel="noreferrer">{project.name}</a></h3>
@@ -213,6 +240,7 @@ const base = import.meta.env.BASE_URL;
       </section>
 
       <section class="closing-section">
+        <img class="closing-image" src={stockImage('photo-1451187580459-43490279c0fa', 2000)} alt="" loading="lazy" />
         <div class="closing-grid" aria-hidden="true"></div>
         <div class="section-shell closing-inner">
           <div class="section-kicker"><span>06</span> / THE NEXT CONVERSATION</div>
