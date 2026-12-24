@@ -181,9 +181,9 @@ const stockImage = (id, width = 900) => `https://images.unsplash.com/${id}?auto=
           </div>
           <div class="project-gallery-fallback" aria-label="Browse projects">
             {projects.map((project, index) => (
-              <button type="button" data-gallery-index={index} class={index === 0 ? 'is-active' : ''}>
+              <a href={`${base}projects/${project.slug}/`} data-gallery-index={index} class={index === 0 ? 'is-active' : ''}>
                 <span>{String(index + 1).padStart(2, '0')}</span>{project.name}
-              </button>
+              </a>
             ))}
           </div>
         </div>
