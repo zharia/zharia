@@ -545,43 +545,83 @@ const stockImage = (id, width = 900) => `https://images.unsplash.com/${id}?auto=
             boid.y += boid.vy * delta;
           }
 
-          // Render each agent as a tiny swept-wing bird, not a node in a graph.
+          // Anatomical, top-down silhouettes: body, beak, forked tail and separately
+          // articulated feathered wings. The wings flap; the whole bird banks into turns.
           flock.forEach((boid, index) => {
             const heading = Math.atan2(boid.vy, boid.vx);
             const speed = Math.hypot(boid.vx, boid.vy);
-            const alpha = (0.34 + (index % 3) * 0.07) * fade;
-            const wingBeat = Math.sin(now * 0.006 + boid.phase) * 0.12;
+            const alpha = (0.25 + (index % 3) * 0.035) * fade;
+            const flap = Math.sin(now * 0.0042 + boid.phase) * 0.52;
+            const bank = Math.max(-0.28, Math.min(0.28, boid.vy * 0.22));
+            const size = 1.05 + (index % 3) * 0.16;
             boidContext.save();
             boidContext.translate(boid.x, boid.y);
-            boidContext.rotate(heading);
-            boidContext.scale(1, 0.88 + wingBeat);
+            boidContext.rotate(heading + bank);
+            boidContext.scale(size, size * 0.92);
+
+            // Tail streamers and the central body remain steady while the wings move.
             boidContext.beginPath();
-            // Forked tail, tapered body and two swept wings: a deliberately abstract swallow.
-            boidContext.moveTo(-7, 0);
-            boidContext.lineTo(-11, -2.8);
-            boidContext.lineTo(-9, 0);
-            boidContext.lineTo(-11, 2.8);
-            boidContext.lineTo(-7, 0.9);
-            boidContext.quadraticCurveTo(-2, 1.2, 6.5, 0);
-            boidContext.quadraticCurveTo(2.5, -0.8, -0.8, -1.1);
-            boidContext.quadraticCurveTo(-2.5, -4.8, -5.5, -6.4);
-            boidContext.quadraticCurveTo(-1.2, -5.2, 2.2, -2.2);
-            boidContext.quadraticCurveTo(5, -1.1, 6.5, 0);
-            boidContext.quadraticCurveTo(5, 1.1, 2.2, 2.2);
-            boidContext.quadraticCurveTo(-1.2, 5.2, -5.5, 6.4);
-            boidContext.quadraticCurveTo(-2.5, 4.8, -0.8, 1.1);
-            boidContext.quadraticCurveTo(2.5, 0.8, 6.5, 0);
+            boidContext.moveTo(-7, -1);
+            boidContext.quadraticCurveTo(-13, -5, -18, -8);
+            boidContext.lineTo(-14, -1);
+            boidContext.lineTo(-19, 2);
+            boidContext.lineTo(-12, 1);
+            boidContext.lineTo(-17, 8);
+            boidContext.quadraticCurveTo(-10, 4, -7, 1);
+            boidContext.quadraticCurveTo(1, 2, 12, 0);
+            boidContext.quadraticCurveTo(1, -2, -7, -1);
             boidContext.closePath();
-            boidContext.fillStyle = 'rgba(174, 216, 255,' + alpha + ')';
-            boidContext.shadowBlur = 7;
-            boidContext.shadowColor = 'rgba(94, 166, 232,' + (0.18 * fade) + ')';
+            boidContext.fillStyle = 'rgba(190, 220, 246,' + alpha + ')';
             boidContext.fill();
-            // A faint central body catches light as the flock banks.
+
+            // Long, individually scalloped primaries give the wing edge a living profile.
+            const drawWing = (side) => {
+              boidContext.save();
+              boidContext.translate(-2, side * 1.2);
+              boidContext.rotate(side * (0.16 + flap));
+              boidContext.scale(1, side);
+              boidContext.beginPath();
+              boidContext.moveTo(0, 0);
+              boidContext.bezierCurveTo(-3, -4, -8, -12, -13, -21);
+              boidContext.quadraticCurveTo(-9, -19, -6, -15);
+              boidContext.quadraticCurveTo(-7, -19, -5, -22);
+              boidContext.quadraticCurveTo(-2, -19, 0, -15);
+              boidContext.quadraticCurveTo(0, -19, 3, -20);
+              boidContext.quadraticCurveTo(5, -16, 5, -12);
+              boidContext.quadraticCurveTo(8, -15, 10, -15);
+              boidContext.quadraticCurveTo(11, -10, 9, -6);
+              boidContext.quadraticCurveTo(7, -2, 5, 0);
+              boidContext.closePath();
+              boidContext.fillStyle = 'rgba(174, 211, 242,' + alpha + ')';
+              boidContext.fill();
+              // Feather shafts catch only a trace of light; no network lines or glow.
+              boidContext.strokeStyle = 'rgba(225, 239, 251,' + (alpha * 0.32) + ')';
+              boidContext.lineWidth = 0.45;
+              boidContext.beginPath();
+              boidContext.moveTo(0, -2);
+              boidContext.quadraticCurveTo(-4, -10, -11, -19);
+              boidContext.moveTo(2, -3);
+              boidContext.quadraticCurveTo(2, -9, 4, -17);
+              boidContext.stroke();
+              boidContext.restore();
+            };
+            drawWing(-1);
+            drawWing(1);
+
+            // Breast, tapered abdomen, small head and a fine pointed bill.
             boidContext.beginPath();
-            boidContext.moveTo(-5.5, 0);
-            boidContext.quadraticCurveTo(0, -0.8, 6.5, 0);
-            boidContext.quadraticCurveTo(0, 0.8, -5.5, 0);
-            boidContext.fillStyle = 'rgba(226, 240, 255,' + (alpha * 0.7) + ')';
+            boidContext.moveTo(12, 0);
+            boidContext.lineTo(16, -0.7);
+            boidContext.lineTo(12, 0.8);
+            boidContext.quadraticCurveTo(4, 2.1, -7, 1.5);
+            boidContext.quadraticCurveTo(-10, 0, -7, -1.5);
+            boidContext.quadraticCurveTo(4, -2.1, 12, 0);
+            boidContext.closePath();
+            boidContext.fillStyle = 'rgba(218, 235, 250,' + (alpha * 1.12) + ')';
+            boidContext.fill();
+            boidContext.beginPath();
+            boidContext.arc(9.5, -0.2, 1.55, 0, Math.PI * 2);
+            boidContext.fillStyle = 'rgba(235, 245, 255,' + (alpha * 0.9) + ')';
             boidContext.fill();
             boidContext.restore();
           });
