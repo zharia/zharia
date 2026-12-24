@@ -4,6 +4,8 @@ type Bird = {
   root: THREE.Group;
   leftWing: THREE.Group;
   rightWing: THREE.Group;
+  leftSurface: WingSurface;
+  rightSurface: WingSurface;
   x: number;
   y: number;
   vx: number;
@@ -14,6 +16,16 @@ type Bird = {
   scale: number;
 };
 
+type WingSurface = {
+  mesh: THREE.Mesh;
+  positions: Float32Array;
+  flex: Float32Array;
+  flexVelocity: Float32Array;
+  spanSegments: number;
+  chordSegments: number;
+  side: 1 | -1;
+};
+
 const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value));
 const wrapAngle = (angle: number) => {
   while (angle > Math.PI) angle -= Math.PI * 2;
@@ -21,23 +33,94 @@ const wrapAngle = (angle: number) => {
   return angle;
 };
 
-function makeWing(side: 1 | -1, material: THREE.Material) {
-  const shape = new THREE.Shape();
-  shape.moveTo(0, 0);
-  shape.bezierCurveTo(-5, side * 5, -12, side * 19, -24, side * 34);
-  shape.quadraticCurveTo(-17, side * 30, -12, side * 25);
-  shape.quadraticCurveTo(-13, side * 31, -9, side * 36);
-  shape.quadraticCurveTo(-5, side * 30, -2, side * 25);
-  shape.quadraticCurveTo(1, side * 30, 5, side * 31);
-  shape.quadraticCurveTo(9, side * 25, 8, side * 18);
-  shape.quadraticCurveTo(13, side * 21, 15, side * 19);
-  shape.quadraticCurveTo(14, side * 10, 7, side * 3);
-  shape.closePath();
-  const geometry = new THREE.ShapeGeometry(shape, 8);
-  const wing = new THREE.Mesh(geometry, material);
-  wing.position.set(-2, side * 1.1, 0);
-  wing.castShadow = false;
-  return wing;
+function makeWing(side: 1 | -1, material: THREE.Material): WingSurface {
+  // A structured surface grid permits the outer wing to flex independently
+  // of the shoulder. The span nodes behave as damped spring masses.
+  const spanSegments = 18;
+  const chordSegments = 8;
+  const positions = new Float32Array((spanSegments + 1) * (chordSegments + 1) * 3);
+  const indices: number[] = [];
+  const flex = new Float32Array(spanSegments + 1);
+  const flexVelocity = new Float32Array(spanSegments + 1);
+
+  for (let span = 0; span <= spanSegments; span++) {
+    const u = span / spanSegments;
+    const leading = 5 - 25 * u;
+    const trailing = -7 + 12 * u;
+    for (let chord = 0; chord <= chordSegments; chord++) {
+      const v = chord / chordSegments;
+      const index = (span * (chordSegments + 1) + chord) * 3;
+      positions[index] = leading + (trailing - leading) * v;
+      positions[index + 1] = side * 36 * u;
+      positions[index + 2] = Math.sin(Math.PI * v) * Math.sin(Math.PI * u) * 0.7;
+    }
+  }
+
+  for (let span = 0; span < spanSegments; span++) {
+    for (let chord = 0; chord < chordSegments; chord++) {
+      const a = span * (chordSegments + 1) + chord;
+      const b = a + chordSegments + 1;
+      indices.push(a, b, a + 1, b, b + 1, a + 1);
+    }
+  }
+
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3).setUsage(THREE.DynamicDrawUsage));
+  geometry.setIndex(indices);
+  geometry.computeVertexNormals();
+  const mesh = new THREE.Mesh(geometry, material);
+  mesh.castShadow = false;
+  mesh.frustumCulled = false;
+  return { mesh, positions, flex, flexVelocity, spanSegments, chordSegments, side };
+}
+
+function deformWing(
+  wing: WingSurface,
+  phase: number,
+  speedFactor: number,
+  dt: number,
+  bank: number,
+) {
+  const { positions, flex, flexVelocity, spanSegments, chordSegments, side } = wing;
+  const frequency = 8.5 + speedFactor * 0.7;
+  const strokeVelocity = Math.cos(phase) * frequency;
+  const strokeAcceleration = -Math.sin(phase) * frequency * frequency;
+  const stiffness = 48;
+  const damping = 12.5;
+
+  // Each span station is a damped spring. The tip follows the shoulder stroke
+  // with increasing phase lag and elastic deflection under load.
+  for (let span = 0; span <= spanSegments; span++) {
+    const u = span / spanSegments;
+    const target = u * u * (
+      Math.sin(phase - u * 0.95) * (0.9 + speedFactor * 0.12)
+      - Math.sin(phase) * 0.55
+      + strokeAcceleration * 0.0018
+      + bank * 0.42
+    );
+    const acceleration = (target - flex[span]) * stiffness - flexVelocity[span] * damping;
+    flexVelocity[span] += acceleration * dt;
+    flex[span] += flexVelocity[span] * dt;
+  }
+
+  for (let span = 0; span <= spanSegments; span++) {
+    const u = span / spanSegments;
+    const leading = 5 - 25 * u;
+    const trailing = -7 + 12 * u;
+    for (let chord = 0; chord <= chordSegments; chord++) {
+      const v = chord / chordSegments;
+      const index = (span * (chordSegments + 1) + chord) * 3;
+      const camber = Math.sin(Math.PI * v) * Math.sin(Math.PI * u) * (0.7 + speedFactor * 0.35);
+      const featherRipple = Math.sin(u * 31 + phase * 0.7) * Math.pow(u, 2) * 0.22 * v;
+      positions[index] = leading + (trailing - leading) * v + flex[span] * u * 1.8 * (v - 0.35);
+      positions[index + 1] = side * 36 * u;
+      positions[index + 2] = camber + flex[span] * 7 + featherRipple;
+    }
+  }
+
+  const attribute = wing.mesh.geometry.getAttribute('position') as THREE.BufferAttribute;
+  attribute.needsUpdate = true;
+  wing.mesh.geometry.computeVertexNormals();
 }
 
 function createBird(index: number, x: number, y: number): Bird {
@@ -90,13 +173,15 @@ function createBird(index: number, x: number, y: number): Bird {
   const rightWing = new THREE.Group();
   leftWing.position.set(-1, 1.1, 0);
   rightWing.position.set(-1, -1.1, 0);
-  leftWing.add(makeWing(1, feather));
-  rightWing.add(makeWing(-1, feather));
+  const leftSurface = makeWing(1, feather);
+  const rightSurface = makeWing(-1, feather);
+  leftWing.add(leftSurface.mesh);
+  rightWing.add(rightSurface.mesh);
   root.add(leftWing, rightWing);
 
   root.scale.setScalar(0.78 + (index % 4) * 0.075);
   return {
-    root, leftWing, rightWing, x, y,
+    root, leftWing, rightWing, leftSurface, rightSurface, x, y,
     vx: 0.66 + (Math.random() - 0.5) * 0.22,
     vy: (Math.random() - 0.5) * 0.22,
     phase: index * 2.399,
@@ -255,12 +340,15 @@ export function initMurmuration(canvas: HTMLCanvasElement) {
       bird.root.position.set(bird.x, bird.y, index * 0.12);
       bird.root.rotation.set(0, 0, heading + clamp(turn * 4.8, -0.32, 0.32));
       const speedFactor = clamp(speed / 1.1, 0.65, 1.35);
-      const flap = Math.sin(now * (0.008 + speedFactor * 0.001) + bird.phase) * (0.48 + speedFactor * 0.07);
+      const wingPhase = now * (0.0085 + speedFactor * 0.0007) + bird.phase;
+      const flap = Math.sin(wingPhase) * (0.43 + speedFactor * 0.065);
       const bank = clamp(turn * 2.5, -0.3, 0.3);
       bird.leftWing.rotation.x = flap + bank;
       bird.rightWing.rotation.x = -flap + bank;
-      bird.leftWing.rotation.z = -0.05 + Math.sin(now * 0.0017 + bird.phase) * 0.045;
-      bird.rightWing.rotation.z = 0.05 - Math.sin(now * 0.0017 + bird.phase) * 0.045;
+      bird.leftWing.rotation.z = -0.045 + Math.sin(now * 0.0017 + bird.phase) * 0.035;
+      bird.rightWing.rotation.z = 0.045 - Math.sin(now * 0.0017 + bird.phase) * 0.035;
+      deformWing(bird.leftSurface, wingPhase, speedFactor, Math.max(dt, 1 / 240), bank);
+      deformWing(bird.rightSurface, wingPhase + Math.PI * 0.035, speedFactor, Math.max(dt, 1 / 240), -bank);
       bird.root.scale.setScalar(bird.scale * (0.96 + Math.sin(now * 0.001 + bird.phase) * 0.025));
     });
 
