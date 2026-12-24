@@ -516,3 +516,17 @@ h1, h2, h3, p { margin-top: 0; }
   .gallery-card-name { font-size:23px; padding-top:65px; }
   .gallery-card-orbit { width:180px; height:180px; }
 }
+
+/* Server-rendered first paint: the gallery is visible even before JavaScript loads. */
+.gallery-project-card[data-slot="0"] { transform:translate(-50%,-50%) scale(1); z-index:20; }
+.gallery-project-card[data-slot="1"] { transform:translate(calc(-50% + 178px),-50%) scale(.82) rotateY(-17deg); z-index:19; }
+.gallery-project-card[data-slot="-1"] { transform:translate(calc(-50% - 178px),-50%) scale(.82) rotateY(17deg); z-index:19; }
+.gallery-project-card[data-slot="2"] { transform:translate(calc(-50% + 356px),-50%) scale(.66) rotateY(-25deg); z-index:18; }
+.gallery-project-card[data-slot="-2"] { transform:translate(calc(-50% - 356px),-50%) scale(.66) rotateY(25deg); z-index:18; }
+.gallery-project-card[data-slot="99"] { opacity:0; pointer-events:none; }
+@media (max-width:680px) {
+  .gallery-project-card[data-slot="1"] { transform:translate(calc(-50% + 112px),-50%) scale(.82) rotateY(-17deg); }
+  .gallery-project-card[data-slot="-1"] { transform:translate(calc(-50% - 112px),-50%) scale(.82) rotateY(17deg); }
+  .gallery-project-card[data-slot="2"] { transform:translate(calc(-50% + 224px),-50%) scale(.66) rotateY(-25deg); }
+  .gallery-project-card[data-slot="-2"] { transform:translate(calc(-50% - 224px),-50%) scale(.66) rotateY(25deg); }
+}
