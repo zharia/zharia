@@ -14,6 +14,8 @@ type Bird = {
   heading: number;
   previousHeading: number;
   scale: number;
+  wingRate: number;
+  wingAmplitude: number;
 };
 
 type WingSurface = {
@@ -122,6 +124,7 @@ function deformWing(
   speedFactor: number,
   dt: number,
   bank: number,
+  upstrokeFold: number,
 ) {
   const { positions, flex, previousFlex, flexVelocity, spanSegments, chordSegments, side } = wing;
   previousFlex.set(flex);
@@ -157,8 +160,11 @@ function deformWing(
       const index = (span * (chordSegments + 1) + chord) * 3;
       const camber = Math.sin(Math.PI * v) * Math.sin(Math.PI * u) * (0.8 + speedFactor * 0.12);
       positions[index] = leading + (trailing - leading) * v + flex[span] * u * 0.35 * (v - 0.35);
-      positions[index + 1] = side * 36 * u;
-      positions[index + 2] = camber + flex[span] * 1.2;
+      // The hand wing tucks and sweeps back on recovery; the primaries lag
+      // the arm rather than behaving as a rigid paddle.
+      positions[index] -= upstrokeFold * 4.2 * u * u;
+      positions[index + 1] = side * 36 * u * (1 - upstrokeFold * 0.19 * u * u);
+      positions[index + 2] = camber + flex[span] * 1.2 + upstrokeFold * Math.sin(u * Math.PI) * 1.35;
     }
   }
 
@@ -234,6 +240,8 @@ function createBird(index: number, x: number, y: number): Bird {
     heading: 0,
     previousHeading: 0,
     scale: 0.78 + (index % 4) * 0.075,
+    wingRate: 0.0075 + Math.random() * 0.0022,
+    wingAmplitude: 0.72 + Math.random() * 0.16,
   };
 }
 
@@ -254,7 +262,9 @@ export function initMurmuration(canvas: HTMLCanvasElement) {
 
   const scene = new THREE.Scene();
   const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 2000);
-  camera.position.set(0, 0, 900);
+  // A modest oblique view lets the wing stroke travel through visible depth;
+  // a dead-flat camera made shoulder rotation look like a rapid flick.
+  camera.position.set(0, -650, 775);
   camera.lookAt(0, 0, 0);
   const flock = Array.from({ length: 22 }, (_, i) =>
     createBird(i, window.innerWidth * 0.68 + (Math.random() - 0.5) * 250,
@@ -410,15 +420,29 @@ export function initMurmuration(canvas: HTMLCanvasElement) {
       bird.root.position.set(bird.x, bird.y, index * 0.12);
       bird.root.rotation.set(0, 0, heading + clamp(turn * 4.8, -0.32, 0.32));
       const speedFactor = clamp(speed / 1.1, 0.65, 1.35);
-      const wingPhase = now * (0.0085 + speedFactor * 0.0007) + bird.phase;
-      const flap = Math.sin(wingPhase) * (0.43 + speedFactor * 0.065);
+      const wingPhase = now * bird.wingRate * (0.9 + speedFactor * 0.12) + bird.phase;
+      const cycle = ((wingPhase / (Math.PI * 2)) % 1 + 1) % 1;
+      const smooth = (t: number) => {
+        const v = clamp(t, 0, 1);
+        return v * v * (3 - 2 * v);
+      };
+      // Fast, forceful downstroke; more deliberate recovery. This is not a
+      // sinusoidal hinge oscillation: the wrist folds during the upstroke.
+      const stroke = cycle < 0.43
+        ? 1 - 2 * smooth(cycle / 0.43)
+        : -1 + 2 * smooth((cycle - 0.43) / 0.57);
+      const recovery = cycle > 0.43 ? Math.sin(Math.PI * (cycle - 0.43) / 0.57) : 0;
+      const flap = stroke * bird.wingAmplitude * (0.96 + speedFactor * 0.08);
       const bank = clamp(turn * 2.5, -0.3, 0.3);
-      bird.leftWing.rotation.x = flap + bank;
-      bird.rightWing.rotation.x = -flap + bank;
-      bird.leftWing.rotation.z = -0.045 + Math.sin(now * 0.0017 + bird.phase) * 0.035;
-      bird.rightWing.rotation.z = 0.045 - Math.sin(now * 0.0017 + bird.phase) * 0.035;
-      deformWing(bird.leftSurface, wingPhase, speedFactor, Math.max(dt, 1 / 240), bank);
-      deformWing(bird.rightSurface, wingPhase + Math.PI * 0.035, speedFactor, Math.max(dt, 1 / 240), -bank);
+      const flutter = Math.sin(wingPhase * 2 + bird.phase * 0.37) * 0.025;
+      bird.leftWing.rotation.x = flap + bank + flutter;
+      bird.rightWing.rotation.x = -flap + bank - flutter;
+      // Shoulder sweep and wrist recovery are deliberately out of phase.
+      bird.leftWing.rotation.z = -0.06 + recovery * 0.12 + Math.sin(wingPhase - 0.7) * 0.025;
+      bird.rightWing.rotation.z = 0.06 - recovery * 0.12 - Math.sin(wingPhase - 0.7) * 0.025;
+      deformWing(bird.leftSurface, wingPhase, speedFactor, Math.max(dt, 1 / 240), bank, recovery);
+      deformWing(bird.rightSurface, wingPhase + Math.PI * 0.035, speedFactor, Math.max(dt, 1 / 240), -bank, recovery);
+      bird.root.position.z = index * 0.12 + Math.sin(wingPhase - 0.55) * 1.1;
       bird.root.scale.setScalar(bird.scale * (0.96 + Math.sin(now * 0.001 + bird.phase) * 0.025));
     });
 
