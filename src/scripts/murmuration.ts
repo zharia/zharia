@@ -20,6 +20,7 @@ type WingSurface = {
   mesh: THREE.Mesh;
   positions: Float32Array;
   flex: Float32Array;
+  previousFlex: Float32Array;
   flexVelocity: Float32Array;
   spanSegments: number;
   chordSegments: number;
@@ -41,6 +42,7 @@ function makeWing(side: 1 | -1, material: THREE.Material): WingSurface {
   const positions = new Float32Array((spanSegments + 1) * (chordSegments + 1) * 3);
   const indices: number[] = [];
   const flex = new Float32Array(spanSegments + 1);
+  const previousFlex = new Float32Array(spanSegments + 1);
   const flexVelocity = new Float32Array(spanSegments + 1);
 
   for (let span = 0; span <= spanSegments; span++) {
@@ -71,7 +73,7 @@ function makeWing(side: 1 | -1, material: THREE.Material): WingSurface {
   const mesh = new THREE.Mesh(geometry, material);
   mesh.castShadow = false;
   mesh.frustumCulled = false;
-  return { mesh, positions, flex, flexVelocity, spanSegments, chordSegments, side };
+  return { mesh, positions, flex, previousFlex, flexVelocity, spanSegments, chordSegments, side };
 }
 
 function deformWing(
@@ -81,7 +83,8 @@ function deformWing(
   dt: number,
   bank: number,
 ) {
-  const { positions, flex, flexVelocity, spanSegments, chordSegments, side } = wing;
+  const { positions, flex, previousFlex, flexVelocity, spanSegments, chordSegments, side } = wing;
+  previousFlex.set(flex);
   const frequency = 8.5 + speedFactor * 0.7;
   const strokeAcceleration = -Math.sin(phase) * frequency * frequency;
   const stiffness = 48;
@@ -97,7 +100,10 @@ function deformWing(
       + strokeAcceleration * 0.0018
       + bank * 0.42
     );
-    const acceleration = (target - flex[span]) * stiffness - flexVelocity[span] * damping;
+    const left = previousFlex[Math.max(0, span - 1)];
+    const right = previousFlex[Math.min(spanSegments, span + 1)];
+    const spanTension = (left + right - 2 * previousFlex[span]) * 72;
+    const acceleration = (target - flex[span]) * stiffness - flexVelocity[span] * damping + spanTension;
     flexVelocity[span] += acceleration * dt;
     flex[span] += flexVelocity[span] * dt;
   }
