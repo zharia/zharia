@@ -17,11 +17,11 @@ export const projectDetails = {
   },
   'hyrx': {
     eyebrow: 'DISTRIBUTED SYSTEMS',
-    thesis: 'A coordination layer for identity, federation, relationships and delegated authority across the Hyrx ecosystem.',
-    overview: 'Hyrx++ addresses the coordination concerns surrounding distributed systems: identity, federation, relationship-aware authorisation and assignment management. It is conceived as part of a wider Hyrx ecosystem rather than as a stand-alone messaging broker.',
-    rationale: 'Distributed infrastructure needs more than message delivery. It needs coherent ways to represent participants, relationships, authority and work assignment across boundaries. Hyrx++ concentrates on those coordination primitives.',
-    focus: ['Identity and federation', 'Relationship-aware authorisation', 'Assignment and coordination', 'Integration with the wider Hyrx ecosystem'],
-    questions: ['How should identity persist across federated boundaries?', 'How can authority reflect relationships and context?', 'How can assignment be represented independently of execution?'],
+    thesis: 'A computational-object runtime that coordinates identity, authority, representation and provider lifecycle across processes and distributed environments.',
+    overview: 'Hyrx++ gives computational objects logical identities and descriptors, resolves references, checks Principal authority, coordinates readiness and acquisition, establishes provider-specific access, tracks grants and sessions, and governs safe release and reclamation. Its SFTP interface exposes these same semantics through an interoperable protocol adapter.',
+    rationale: 'Distributed computation needs more than message delivery or file transfer. It needs a coherent way to identify resources, establish who may use them, coordinate their lifecycle and keep payload movement separate from authority decisions. Hyrx++ treats those concerns as one runtime model.',
+    focus: ['Computational-object identity and descriptors', 'Principals, grants and authority decisions', 'Provider access and representation lifecycle', 'SFTP as a first-class protocol interface', 'Bounded AMQP control metadata, separate from payload transfer'],
+    questions: ['How can logical resource identity remain independent of physical location?', 'How should authority and provider access be coordinated without conflating them?', 'Which lifecycle guarantees are required for safe release, cancellation and reclamation?'],
   },
   'mojotui': {
     eyebrow: 'SYSTEMS ENGINEERING',
