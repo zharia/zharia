@@ -226,8 +226,8 @@ function createBird(index: number, x: number, y: number): Bird {
   root.scale.setScalar(0.78 + (index % 4) * 0.075);
   return {
     root, leftWing, rightWing, leftSurface, rightSurface, x, y,
-    vx: 0.66 + (Math.random() - 0.5) * 0.22,
-    vy: (Math.random() - 0.5) * 0.22,
+    vx: Math.cos(index * 2.399 + (Math.random() - 0.5) * 1.8) * (0.55 + Math.random() * 0.45),
+    vy: Math.sin(index * 2.399 + (Math.random() - 0.5) * 1.8) * (0.55 + Math.random() * 0.45),
     phase: index * 2.399,
     heading: 0,
     previousHeading: 0,
@@ -254,9 +254,9 @@ export function initMurmuration(canvas: HTMLCanvasElement) {
   const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 2000);
   camera.position.set(0, 0, 900);
   camera.lookAt(0, 0, 0);
-  const flock = Array.from({ length: 13 }, (_, i) =>
-    createBird(i, window.innerWidth * 0.72 + (Math.random() - 0.5) * 170,
-      window.innerHeight * 0.34 + (Math.random() - 0.5) * 125));
+  const flock = Array.from({ length: 22 }, (_, i) =>
+    createBird(i, window.innerWidth * 0.68 + (Math.random() - 0.5) * 250,
+      window.innerHeight * 0.34 + (Math.random() - 0.5) * 190));
   flock.forEach((bird) => scene.add(bird.root));
 
   const pointer = { x: window.innerWidth * 0.72, y: window.innerHeight * 0.34, active: false, lastMove: 0 };
@@ -315,58 +315,83 @@ export function initMurmuration(canvas: HTMLCanvasElement) {
     shepherd.x += shepherd.vx * step;
     shepherd.y += shepherd.vy * step;
 
-    let cx = 0, cy = 0;
-    flock.forEach((bird) => { cx += bird.x; cy += bird.y; });
-    cx /= flock.length; cy /= flock.length;
-    const dx = shepherd.x - cx;
-    const dy = shepherd.y - cy;
-    const distance = Math.hypot(dx, dy);
-    const pull = clamp((distance - 95) / 360, 0, 1);
-    const flowX = Math.sin(now * 0.00018 + cy * 0.001) * 0.016;
-    const flowY = Math.cos(now * 0.00015 + cx * 0.0011) * 0.014;
-    const groupAx = dx * 0.000035 * pull + flowX;
-    const groupAy = dy * 0.000035 * pull + flowY;
-
+    // Reynolds-style local flocking: each bird responds only to nearby
+    // neighbours. There is deliberately no shared heading or rigid group target.
     flock.forEach((bird, index) => {
-      let sx = 0, sy = 0, ax = 0, ay = 0, nx = 0, ny = 0, weightSum = 0;
+      let sx = 0, sy = 0, ax = 0, ay = 0, nx = 0, ny = 0;
+      let neighbours = 0, alignmentCount = 0, separationCount = 0;
+      const neighbourDistances: { bird: Bird; distance: number }[] = [];
       for (let j = 0; j < flock.length; j++) {
         if (j === index) continue;
         const other = flock[j];
-        const ox = bird.x - other.x;
-        const oy = bird.y - other.y;
+        const ox = other.x - bird.x;
+        const oy = other.y - bird.y;
         const d = Math.hypot(ox, oy);
-        if (d > 0 && d < 34) {
-          const pressure = (34 - d) / 34;
-          sx += ox / d * pressure * pressure;
-          sy += oy / d * pressure * pressure;
+        if (d > 0 && d < 190) neighbourDistances.push({ bird: other, distance: d });
+      }
+      neighbourDistances.sort((a, b) => a.distance - b.distance);
+      // Real flocks are locally coupled, not globally synchronised. Cap the
+      // interaction set so distant birds cannot impose a common formation.
+      for (const { bird: other, distance: d } of neighbourDistances.slice(0, 7)) {
+        const ox = other.x - bird.x;
+        const oy = other.y - bird.y;
+        if (d < 48) {
+          const pressure = (48 - d) / 48;
+          sx -= ox / d * pressure * pressure;
+          sy -= oy / d * pressure * pressure;
+          separationCount++;
         }
-        if (d < 210) {
-          const w = 1 - d / 210;
-          nx += other.x * w; ny += other.y * w;
-          ax += other.vx * w; ay += other.vy * w;
-          weightSum += w;
+        if (d < 150) {
+          const w = 1 - d / 150;
+          nx += other.x * w;
+          ny += other.y * w;
+          neighbours += w;
+          ax += other.vx * w;
+          ay += other.vy * w;
+          alignmentCount += w;
         }
       }
+
       let cohesionX = 0, cohesionY = 0, alignmentX = 0, alignmentY = 0;
-      if (weightSum > 0.001) {
-        cohesionX = (nx / weightSum - bird.x) * 0.00013;
-        cohesionY = (ny / weightSum - bird.y) * 0.00013;
-        alignmentX = (ax / weightSum - bird.vx) * 0.04;
-        alignmentY = (ay / weightSum - bird.vy) * 0.04;
+      if (neighbours > 0.001) {
+        cohesionX = (nx / neighbours - bird.x) * 0.000075;
+        cohesionY = (ny / neighbours - bird.y) * 0.000075;
       }
-      const driftX = Math.sin(now * 0.00058 + bird.phase) * 0.003;
-      const driftY = Math.cos(now * 0.00051 + bird.phase * 1.31) * 0.004;
-      let fx = sx * 0.018 + cohesionX + alignmentX + groupAx + driftX;
-      let fy = sy * 0.018 + cohesionY + alignmentY + groupAy + driftY;
+      if (alignmentCount > 0.001) {
+        alignmentX = (ax / alignmentCount - bird.vx) * 0.018;
+        alignmentY = (ay / alignmentCount - bird.vy) * 0.018;
+      }
+
+      // The pointer biases the flock's broad drift, but its influence is weak,
+      // spatially attenuated and individually varied; it never yanks every bird
+      // into a single trajectory.
+      const px = shepherd.x - bird.x;
+      const py = shepherd.y - bird.y;
+      const pointerDistance = Math.hypot(px, py);
+      const pointerWeight = pointer.active && !idle
+        ? Math.max(0, 1 - pointerDistance / 520) * 0.000012
+        : 0.000002;
+      const wander = Math.sin(now * 0.00031 + bird.phase * 1.7) * 0.0045;
+      const crosswind = Math.cos(now * 0.00023 + bird.phase * 0.83) * 0.0035;
+      const fx = sx * 0.035 + cohesionX + alignmentX
+        + px * pointerWeight + wander;
+      const fy = sy * 0.035 + cohesionY + alignmentY
+        + py * pointerWeight + crosswind;
       const force = Math.hypot(fx, fy);
-      if (force > 0.043) { fx *= 0.043 / force; fy *= 0.043 / force; }
-      bird.vx += fx * step;
-      bird.vy += fy * step;
+      const maxForce = 0.035;
+      const limitedFx = force > maxForce ? fx * maxForce / force : fx;
+      const limitedFy = force > maxForce ? fy * maxForce / force : fy;
+      bird.vx += limitedFx * step;
+      bird.vy += limitedFy * step;
       const speed = Math.hypot(bird.vx, bird.vy);
-      if (speed > 1.55) { bird.vx *= 0.985; bird.vy *= 0.985; }
-      else if (speed < 0.48) {
-        const factor = 0.48 / Math.max(speed, 0.001);
-        bird.vx *= factor; bird.vy *= factor;
+      if (speed > 1.65) {
+        const factor = 1.65 / speed;
+        bird.vx *= factor;
+        bird.vy *= factor;
+      } else if (speed < 0.42) {
+        const factor = 0.42 / Math.max(speed, 0.001);
+        bird.vx *= factor;
+        bird.vy *= factor;
       }
       bird.x += bird.vx * step;
       bird.y += bird.vy * step;
