@@ -264,22 +264,36 @@ const stockImage = (id, width = 900) => `https://images.unsplash.com/${id}?auto=
       <section class="languages-section section-shell" id="languages">
         <div class="section-heading">
           <div class="section-kicker"><span>06</span> / FAVOURITE LANGUAGES</div>
-          <h2>Different tools.<br /><em>Different kinds of leverage.</em></h2>
-          <p class="heading-aside">Four languages I particularly enjoy working with, each for a different set of strengths—from machine-level control to expressive, high-level systems design.</p>
+          <h2>Four languages.<br /><em>Four different kinds of magic.</em></h2>
+          <p class="heading-aside">Not a technology shopping list. These are languages with distinct personalities: each changes the way a problem can be seen, shaped and solved.</p>
         </div>
         <div class="language-grid">
           {favouriteLanguages.map((language, index) => (
             <article class={`language-card language-${language.accent}`}>
-              <div class="language-card-top"><span class="language-number">0{index + 1} / 04</span><span class="language-mark">{language.mark}</span></div>
+              <div class="language-card-top">
+                <span class="language-number">0{index + 1} / 04</span>
+                <span class="language-kind">{language.kind}</span>
+              </div>
+              <a class="language-brand" href={language.url} target="_blank" rel="noreferrer" aria-label={`Explore ${language.name} official website`}>
+                {language.accent === 'mojo' ? (
+                  <span class="language-logo language-logo-mojo" aria-hidden="true"><span>Mojo</span><b>🔥</b></span>
+                ) : language.accent === 'typescript' ? (
+                  <svg class="language-logo language-logo-typescript" viewBox="0 0 100 100" role="img" aria-label="TypeScript logo"><rect x="3" y="3" width="94" height="94" rx="3" fill="#3178C6"/><path fill="#fff" d="M21 49h39v9H45v31H35V58H21zm43 1c4-3 9-4 15-4 7 0 12 2 16 5l-5 8c-3-2-7-4-11-4-4 0-6 1-6 4 0 2 2 3 9 5 10 3 15 7 15 15 0 9-7 15-19 15-8 0-15-2-20-7l6-8c4 3 8 5 14 5 5 0 8-2 8-5 0-3-2-4-9-6-10-3-15-7-15-15 0-5 1-9 2-8z" transform="translate(-3 -5) scale(.94)"/></svg>
+                ) : language.accent === 'kotlin' ? (
+                  <svg class="language-logo language-logo-kotlin" viewBox="0 0 100 100" role="img" aria-label="Kotlin logo"><defs><linearGradient id="kotlin-gradient" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#7F52FF"/><stop offset=".52" stop-color="#B34BFF"/><stop offset="1" stop-color="#FF8A00"/></linearGradient></defs><path fill="url(#kotlin-gradient)" d="M5 5h90L5 95z"/><path fill="#7F52FF" d="M5 5h45L5 50z"/><path fill="#B34BFF" d="M50 5h45L50 50z"/><path fill="#F88909" d="M50 50h45L50 95z"/></svg>
+                ) : (
+                  <svg class="language-logo language-logo-c" viewBox="0 0 100 100" role="img" aria-label="C programming language logo"><path fill="#A8B9CC" d="M50 5a45 45 0 1 0 0 90 45 45 0 0 0 0-90zm0 17a28 28 0 0 1 24 13l-15 9a11 11 0 0 0-9-5 11 11 0 1 0 0 22 11 11 0 0 0 9-5l15 9a28 28 0 1 1-24-43z"/></svg>
+                )}
+              </a>
               <div class="language-card-body">
-                <div class="language-kind">{language.kind}</div>
                 <h3>{language.name}</h3>
                 <p>{language.description}</p>
               </div>
-              <div class="language-character"><span>WHY IT APPEALS</span><strong>{language.character}</strong></div>
+              <div class="language-character"><span>THE ATTRACTION</span><strong>{language.character}</strong></div>
             </article>
           ))}
         </div>
+        <p class="language-footnote">Independent appreciation; all names and marks belong to their respective owners.</p>
       </section>
 
       <section class="closing-section">
