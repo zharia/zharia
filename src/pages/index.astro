@@ -66,31 +66,44 @@ const stockImage = (id, width = 900) => `https://images.unsplash.com/${id}?auto=
         <span class="brand-copy">CRAIG PEACOCK<small>INDEPENDENT SYSTEMS ARCHITECT</small></span>
       </a>
       <nav class="desktop-nav" aria-label="Main navigation">
-        <a href="#about">Profile</a>
-        <a href="#evidence">Evidence</a>
-        <a href="#ideas">Ideas</a>
-        <a href={`${base}murmuration/`}>Murmuration</a>
-        <a href="#languages">Languages</a>
-        <details class="nav-projects">
-          <summary>Projects <span class="nav-chevron">⌄</span></summary>
-          <div class="nav-project-panel">
-            <div class="nav-panel-heading"><span>THE WORK</span><a href="#work">View all projects ↗</a></div>
-            <div class="nav-project-list">
-              {projects.map((project, index) => (
-                <a class="nav-project-link" href={`${base}projects/${project.slug}/`}>
-                  <span class="nav-project-number">{String(index + 1).padStart(2, '0')}</span>
-                  <span class="nav-project-copy"><strong>{project.name}</strong><small>{project.category}</small></span>
-                  <span class="nav-project-arrow">↗</span>
-                </a>
-              ))}
+        <a class="nav-primary-link" href="#about">Profile</a>
+        <a class="nav-primary-link" href="#work">Work</a>
+        <a class="nav-primary-link" href="#ideas">Ideas</a>
+        <details class="nav-explore">
+          <summary>Explore <span class="nav-chevron">⌄</span></summary>
+          <div class="nav-explore-panel">
+            <div class="nav-explore-intro">
+              <span class="nav-explore-kicker">BEYOND THE PORTFOLIO</span>
+              <strong>Follow the ideas<br />where they lead.</strong>
+              <p>Research, experiments and the principles behind the work.</p>
+              <a href="#evidence">Selected evidence <span>↗</span></a>
+            </div>
+            <div class="nav-explore-group">
+              <span class="nav-explore-label">RESEARCH &amp; EXPERIMENTS</span>
+              <a class="nav-explore-item" href={`${base}murmuration/`}><span class="nav-explore-icon">↝</span><span><strong>Murmuration</strong><small>Emergence &amp; multiscale dynamics</small></span><span class="nav-explore-arrow">↗</span></a>
+              <a class="nav-explore-item" href="#investigations"><span class="nav-explore-icon">⌁</span><span><strong>Investigations</strong><small>Questions currently in motion</small></span><span class="nav-explore-arrow">↗</span></a>
+              <a class="nav-explore-item" href="#case-studies"><span class="nav-explore-icon">◫</span><span><strong>Case studies</strong><small>Reasoning, decisions &amp; evidence</small></span><span class="nav-explore-arrow">↗</span></a>
+            </div>
+            <div class="nav-explore-group">
+              <span class="nav-explore-label">THE PRACTICE</span>
+              <a class="nav-explore-item" href="#languages"><span class="nav-explore-icon">⌘</span><span><strong>Languages</strong><small>Tools with distinct character</small></span><span class="nav-explore-arrow">↗</span></a>
+              <a class="nav-explore-item" href="#principles"><span class="nav-explore-icon">◇</span><span><strong>Principles</strong><small>How I approach difficult work</small></span><span class="nav-explore-arrow">↗</span></a>
+              <a class="nav-explore-item" href="#disciplines"><span class="nav-explore-icon">◎</span><span><strong>Disciplines</strong><small>The wider professional field</small></span><span class="nav-explore-arrow">↗</span></a>
+            </div>
+            <div class="nav-explore-projects">
+              <div class="nav-explore-projects-head"><span class="nav-explore-label">SELECTED PROJECTS</span><a href="#work">All work ↗</a></div>
+              <div class="nav-explore-project-grid">
+                {featuredProjects.slice(0, 6).map((project, index) => (
+                  <a href={`${base}projects/${project.slug}/`}><span>{String(index + 1).padStart(2, '0')}</span>{project.name}<b>↗</b></a>
+                ))}
+              </div>
             </div>
           </div>
         </details>
-        <a href="#principles">Principles</a>
       </nav>
       <div class="header-actions">
-        <a class="header-link" href="https://github.com/zharia" target="_blank" rel="noreferrer">GitHub <span>↗</span></a>
-        <a class="header-link" href="https://www.linkedin.com/in/craig-peacock-65501426/" target="_blank" rel="noreferrer">LinkedIn <span>↗</span></a>
+        <a class="header-github" href="https://github.com/zharia" target="_blank" rel="noreferrer" aria-label="GitHub profile"><span>GH</span></a>
+        <a class="header-connect" href="https://www.linkedin.com/in/craig-peacock-65501426/" target="_blank" rel="noreferrer">Let’s connect <span>↗</span></a>
         <button class="menu-toggle" aria-label="Open navigation" aria-expanded="false"><span></span><span></span></button>
       </div>
     </header>
