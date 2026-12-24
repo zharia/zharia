@@ -1,6 +1,6 @@
 ---
 import '../styles/global.css';
-import { profile, principles, disciplines, projects, capabilities } from '../data/profile';
+import { profile, principles, disciplines, projects, capabilities, favouriteLanguages } from '../data/profile';
 
 const categories = ['All work', ...new Set(projects.map((project) => project.category))];
 projects.forEach((project) => { project.slug = project.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, ''); });
@@ -63,6 +63,7 @@ const stockImage = (id, width = 900) => `https://images.unsplash.com/${id}?auto=
       <nav class="desktop-nav" aria-label="Main navigation">
         <a href="#about">Profile</a>
         <a href="#disciplines">Practice</a>
+        <a href="#languages">Languages</a>
         <details class="nav-projects">
           <summary>Projects <span class="nav-chevron">⌄</span></summary>
           <div class="nav-project-panel">
@@ -256,6 +257,27 @@ const stockImage = (id, width = 900) => `https://images.unsplash.com/${id}?auto=
               <h3>{group.group}</h3>
               <div class="capability-items">{group.items.map((item) => <span>{item}</span>)}</div>
             </div>
+          ))}
+        </div>
+      </section>
+
+      <section class="languages-section section-shell" id="languages">
+        <div class="section-heading">
+          <div class="section-kicker"><span>06</span> / FAVOURITE LANGUAGES</div>
+          <h2>Different tools.<br /><em>Different kinds of leverage.</em></h2>
+          <p class="heading-aside">Four languages I particularly enjoy working with, each for a different set of strengths—from machine-level control to expressive, high-level systems design.</p>
+        </div>
+        <div class="language-grid">
+          {favouriteLanguages.map((language, index) => (
+            <article class={`language-card language-${language.accent}`}>
+              <div class="language-card-top"><span class="language-number">0{index + 1} / 04</span><span class="language-mark">{language.mark}</span></div>
+              <div class="language-card-body">
+                <div class="language-kind">{language.kind}</div>
+                <h3>{language.name}</h3>
+                <p>{language.description}</p>
+              </div>
+              <div class="language-character"><span>WHY IT APPEALS</span><strong>{language.character}</strong></div>
+            </article>
           ))}
         </div>
       </section>
