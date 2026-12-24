@@ -221,6 +221,7 @@ export const favouriteLanguages = [
     description: 'A language I find compelling for high-performance systems work: it reaches towards low-level control while retaining a modern, expressive programming model and a close relationship with the Python ecosystem.',
     character: 'Performance without surrendering expressiveness.',
     accent: 'mojo',
+    url: 'https://www.modular.com/mojo',
   },
   {
     name: 'TypeScript',
@@ -229,6 +230,7 @@ export const favouriteLanguages = [
     description: 'A practical language for building substantial applications and developer platforms. Its type system makes contracts explicit and helps keep complexity tractable as systems grow.',
     character: 'Strong contracts across a broad application landscape.',
     accent: 'typescript',
+    url: 'https://www.typescriptlang.org/',
   },
   {
     name: 'Kotlin',
@@ -237,6 +239,7 @@ export const favouriteLanguages = [
     description: 'An elegant, pragmatic language whose expressive type system and concise syntax make it attractive for building robust software without unnecessary ceremony.',
     character: 'Clarity and expressive power in balance.',
     accent: 'kotlin',
+    url: 'https://kotlinlang.org/',
   },
   {
     name: 'C',
@@ -245,5 +248,6 @@ export const favouriteLanguages = [
     description: 'The enduring language of explicitness: close to the machine, economical in its abstractions, and invaluable for understanding memory, execution and the foundations on which higher-level systems depend.',
     character: 'The machine, made legible.',
     accent: 'c',
+    url: 'https://www.open-std.org/jtc1/sc22/wg14/',
   },
 ];
