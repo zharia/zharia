@@ -14,7 +14,7 @@ type Bird = {
   heading: number;
   previousHeading: number;
   scale: number;
-  wingRate: number;
+  wingRateHz: number;
   wingAmplitude: number;
 };
 
@@ -36,6 +36,25 @@ const wrapAngle = (angle: number) => {
   while (angle < -Math.PI) angle += Math.PI * 2;
   return angle;
 };
+
+// Invert the cubic Bezier x component, then evaluate y: this is a
+// time-to-angle mapping, not merely an arbitrary interpolation.
+function bezierEase(progress: number, x1: number, y1: number, x2: number, y2: number) {
+  const p = clamp(progress, 0, 1);
+  const component = (t: number, a: number, b: number) => {
+    const omt = 1 - t;
+    return 3 * omt * omt * t * a + 3 * omt * t * t * b + t * t * t;
+  };
+  let low = 0;
+  let high = 1;
+  let t = p;
+  for (let i = 0; i < 12; i++) {
+    if (component(t, x1, x2) < p) low = t;
+    else high = t;
+    t = (low + high) * 0.5;
+  }
+  return component(t, y1, y2);
+}
 
 function makeFeather(length: number, width: number, material: THREE.Material) {
   const shape = new THREE.Shape();
@@ -128,8 +147,6 @@ function deformWing(
 ) {
   const { positions, flex, previousFlex, flexVelocity, spanSegments, chordSegments, side } = wing;
   previousFlex.set(flex);
-  const frequency = 8.5 + speedFactor * 0.7;
-  const strokeAcceleration = -Math.sin(phase) * frequency * frequency;
   const stiffness = 48;
   const damping = 12.5;
 
@@ -140,7 +157,6 @@ function deformWing(
     const target = u * u * (
       Math.sin(phase - u * 0.72) * (0.16 + speedFactor * 0.035)
       - Math.sin(phase) * 0.08
-      + strokeAcceleration * 0.00035
       + bank * 0.08
     );
     const left = previousFlex[Math.max(0, span - 1)];
@@ -240,7 +256,8 @@ function createBird(index: number, x: number, y: number): Bird {
     heading: 0,
     previousHeading: 0,
     scale: 0.78 + (index % 4) * 0.075,
-    wingRate: 0.0075 + Math.random() * 0.0022,
+    // Narrow, species-like cruising range avoids conspicuous fast outliers.
+    wingRateHz: 0.88 + Math.random() * 0.14,
     wingAmplitude: 0.72 + Math.random() * 0.16,
   };
 }
@@ -420,19 +437,23 @@ export function initMurmuration(canvas: HTMLCanvasElement) {
       bird.root.position.set(bird.x, bird.y, index * 0.12);
       bird.root.rotation.set(0, 0, heading + clamp(turn * 4.8, -0.32, 0.32));
       const speedFactor = clamp(speed / 1.1, 0.65, 1.35);
-      const wingPhase = now * bird.wingRate * (0.9 + speedFactor * 0.12) + bird.phase;
+      // Cadence is in cycles/second and varies only slightly between birds.
+      // Forward speed changes stroke amplitude, not cadence.
+      const wingPhase = now * 0.001 * Math.PI * 2 * bird.wingRateHz + bird.phase;
       const cycle = ((wingPhase / (Math.PI * 2)) % 1 + 1) % 1;
-      const smooth = (t: number) => {
-        const v = clamp(t, 0, 1);
-        return v * v * (3 - 2 * v);
-      };
-      // Fast, forceful downstroke; more deliberate recovery. This is not a
-      // sinusoidal hinge oscillation: the wrist folds during the upstroke.
-      const stroke = cycle < 0.43
-        ? 1 - 2 * smooth(cycle / 0.43)
-        : -1 + 2 * smooth((cycle - 0.43) / 0.57);
-      const recovery = cycle > 0.43 ? Math.sin(Math.PI * (cycle - 0.43) / 0.57) : 0;
-      const flap = stroke * bird.wingAmplitude * (0.96 + speedFactor * 0.08);
+      const downstrokeShare = 0.42;
+      const downstroke = cycle < downstrokeShare;
+      const strokeProgress = downstroke
+        ? cycle / downstrokeShare
+        : (cycle - downstrokeShare) / (1 - downstrokeShare);
+      // Cubic Bezier timing profiles shape the powered downstroke and the
+      // softer, longer recovery independently.
+      const strokeCurve = downstroke
+        ? bezierEase(strokeProgress, 0.24, 0.02, 0.34, 0.98)
+        : bezierEase(strokeProgress, 0.32, 0.04, 0.62, 0.96);
+      const stroke = downstroke ? 1 - 2 * strokeCurve : -1 + 2 * strokeCurve;
+      const recovery = downstroke ? 0 : Math.sin(Math.PI * strokeProgress);
+      const flap = stroke * bird.wingAmplitude * (0.94 + speedFactor * 0.055);
       const bank = clamp(turn * 2.5, -0.3, 0.3);
       const flutter = Math.sin(wingPhase * 2 + bird.phase * 0.37) * 0.025;
       bird.leftWing.rotation.x = flap + bank + flutter;
