@@ -337,7 +337,7 @@ if (root) {
             card.scale.setScalar(scale);
             card.rotation.y = targetYaw + (distance === 0 && elapsed < 1 ? Math.sin((1 - elapsed) * Math.PI) * .62 : 0);
             card.rotation.x = distance === 0 ? Math.sin(time * .0007) * .012 : 0;
-            card.visible = visible || card.position.z > -5.2;
+            card.visible = visible;
             card.traverse((part) => {
               if (part.isMesh && part.material?.emissive) {
                 part.material.emissiveIntensity = distance === 0 ? .24 + Math.sin(time * .002) * .035 : .08;
@@ -380,6 +380,9 @@ if (root) {
           if (Math.abs(delta) > 34) {
             selectProject(selected + (delta < 0 ? 1 : -1));
           } else {
+            const rect = canvas.getBoundingClientRect();
+            pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+            pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
             raycaster.setFromCamera(pointer, camera);
             const hit = raycaster.intersectObjects(hitTargets, false)[0];
             if (hit) selectProject(hit.object.userData.projectIndex);
