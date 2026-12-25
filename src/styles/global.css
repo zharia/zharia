@@ -899,3 +899,23 @@ body::after {
 @media (prefers-reduced-motion:reduce) {
   body::before,body::after { animation:none;transform:none; }
 }
+
+
+/* ---------- ambient weather veil ---------- */
+.weather-field {
+  position:fixed;
+  z-index:2.5;
+  inset:0;
+  display:block;
+  width:100%;
+  height:100%;
+  pointer-events:none;
+  mix-blend-mode:screen;
+  opacity:.88;
+}
+@media (max-width:700px) {
+  .weather-field { opacity:.68; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .weather-field { display:none; }
+}
