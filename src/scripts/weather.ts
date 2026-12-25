@@ -3,6 +3,33 @@ type WeatherKind = 'clear' | 'partly-cloudy' | 'overcast' | 'haze' | 'mist' | 'r
 type RainDrop = { x: number; y: number; speed: number; length: number };
 type Cloud = { x: number; y: number; scale: number; speed: number; alpha: number };
 
+export type WeatherEnvironment = {
+  windX: number;
+  windY: number;
+  windStrength: number;
+  cloudCover: number;
+  precipitation: number;
+  haze: number;
+  moisture: number;
+  instability: number;
+  turbulence: number;
+  solarIntensity: number;
+  lightWarmth: number;
+};
+
+// A stable, shared snapshot: consumers read it without allocating or invoking
+// additional per-agent weather calculations.
+const environment: WeatherEnvironment = {
+  windX: 0.25, windY: 0.08, windStrength: 0.26,
+  cloudCover: 0.35, precipitation: 0, haze: 0.035,
+  moisture: 0.25, instability: 0.15, turbulence: 0.18,
+  solarIntensity: 0.55, lightWarmth: 0.08,
+};
+
+export function readWeatherEnvironment(): Readonly<WeatherEnvironment> {
+  return environment;
+}
+
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const randomBetween = (lo: number, hi: number) => lo + Math.random() * (hi - lo);
@@ -80,23 +107,33 @@ export function initWeather() {
   let cloudTarget = 0.35;
   let haze = 0.035;
   let hazeTarget = 0.035;
+  let moisture = 0.25;
+  let moistureTarget = 0.25;
+  let instability = 0.15;
+  let instabilityTarget = 0.15;
   let windTarget = weatherWind;
+  let lastCloudCssAt = 0;
+  let lastCloudHigh = -1;
+  let lastCloudLow = -1;
   let rainbow = 0;
   let rainbowEligible = false;
   let lightning = 0;
   let lightningWait = randomBetween(6, 12);
   let lastPhase = '';
 
-  const settings: Record<WeatherKind, { rain: number; cloud: number; haze: number; wind: number; label: string }> = {
-    clear: { rain: 0, cloud: 0.10, haze: 0.015, wind: 0.28, label: 'CLEAR SKIES' },
-    'partly-cloudy': { rain: 0, cloud: 0.38, haze: 0.035, wind: 0.40, label: 'PARTLY CLOUDY' },
-    overcast: { rain: 0, cloud: 0.88, haze: 0.075, wind: 0.54, label: 'OVERCAST' },
-    haze: { rain: 0, cloud: 0.22, haze: 0.23, wind: 0.22, label: 'HAZY' },
-    mist: { rain: 0, cloud: 0.32, haze: 0.31, wind: 0.15, label: 'MIST' },
-    rain: { rain: 0.76, cloud: 0.86, haze: 0.13, wind: 0.68, label: 'RAIN' },
-    shower: { rain: 1, cloud: 0.78, haze: 0.10, wind: 0.82, label: 'PASSING SHOWER' },
-    storm: { rain: 1, cloud: 1, haze: 0.19, wind: 1, label: 'THUNDERSTORM' },
-    clearing: { rain: 0.08, cloud: 0.28, haze: 0.045, wind: 0.36, label: 'CLEARING' },
+  const settings: Record<WeatherKind, {
+    rain: number; cloud: number; haze: number; wind: number;
+    moisture: number; instability: number; label: string;
+  }> = {
+    clear: { rain: 0, cloud: 0.10, haze: 0.015, wind: 0.28, moisture: 0.18, instability: 0.10, label: 'CLEAR SKIES' },
+    'partly-cloudy': { rain: 0, cloud: 0.38, haze: 0.035, wind: 0.40, moisture: 0.36, instability: 0.24, label: 'PARTLY CLOUDY' },
+    overcast: { rain: 0, cloud: 0.88, haze: 0.075, wind: 0.54, moisture: 0.62, instability: 0.32, label: 'OVERCAST' },
+    haze: { rain: 0, cloud: 0.22, haze: 0.23, wind: 0.22, moisture: 0.30, instability: 0.08, label: 'HAZY' },
+    mist: { rain: 0, cloud: 0.32, haze: 0.31, wind: 0.15, moisture: 0.64, instability: 0.05, label: 'MIST' },
+    rain: { rain: 0.76, cloud: 0.86, haze: 0.13, wind: 0.68, moisture: 0.84, instability: 0.46, label: 'RAIN' },
+    shower: { rain: 1, cloud: 0.78, haze: 0.10, wind: 0.82, moisture: 0.78, instability: 0.76, label: 'PASSING SHOWER' },
+    storm: { rain: 1, cloud: 1, haze: 0.19, wind: 1, moisture: 0.96, instability: 1, label: 'THUNDERSTORM' },
+    clearing: { rain: 0.08, cloud: 0.28, haze: 0.045, wind: 0.36, moisture: 0.40, instability: 0.20, label: 'CLEARING' },
   };
 
   const applyState = (next: WeatherKind) => {
@@ -106,6 +143,8 @@ export function initWeather() {
     rainTarget = cfg.rain;
     cloudTarget = cfg.cloud;
     hazeTarget = cfg.haze;
+    moistureTarget = cfg.moisture;
+    instabilityTarget = cfg.instability;
     windTarget = cfg.wind * randomBetween(0.86, 1.18);
     if (wasWet && rainTarget < 0.12 && Math.random() < 0.82) rainbowEligible = true;
     if (state === 'storm') lightningWait = randomBetween(4, 9);
@@ -113,27 +152,31 @@ export function initWeather() {
   };
   applyState(state);
 
-  // A compact, pre-rendered cloud sprite keeps the per-frame cost to a few drawImage calls.
-  const cloudSprite = document.createElement('canvas');
-  cloudSprite.width = 520;
-  cloudSprite.height = 190;
-  const cloudCtx = cloudSprite.getContext('2d');
-  if (cloudCtx) {
-    const puffs = [
-      [75,118,72,42],[130,91,80,58],[205,112,90,55],[276,83,88,62],
-      [355,112,96,54],[425,124,70,42],[235,143,170,34],
-    ];
-    for (const [x,y,rx,ry] of puffs) {
-      const g = cloudCtx.createRadialGradient(x,y,ry*0.08,x,y,Math.max(rx,ry));
-      g.addColorStop(0,'rgba(213,229,243,.60)');
-      g.addColorStop(.48,'rgba(174,199,221,.34)');
-      g.addColorStop(1,'rgba(142,174,203,0)');
+  // Three cloud morphologies are prepared once. Weather selects among them
+  // without creating new particles or increasing the number of cloud draw calls.
+  const cloudSprites = ([0, 1, 2] as const).map((morphology) => {
+    const sprite = document.createElement('canvas');
+    sprite.width = 520;
+    sprite.height = 190;
+    const cloudCtx = sprite.getContext('2d');
+    if (!cloudCtx) return sprite;
+    const puffs = morphology === 0
+      ? [[48,104,112,25],[155,88,105,22],[270,112,125,24],[425,91,118,20]]
+      : morphology === 1
+        ? [[65,122,104,36],[160,103,125,45],[285,116,132,40],[435,124,100,34],[245,147,190,27]]
+        : [[78,133,70,45],[130,98,76,66],[205,120,88,58],[280,80,82,75],[355,119,96,58],[430,130,70,43],[235,151,170,34]];
+    for (const [x, y, rx, ry] of puffs) {
+      const g = cloudCtx.createRadialGradient(x, y, ry * 0.08, x, y, Math.max(rx, ry));
+      g.addColorStop(0, morphology === 2 ? 'rgba(203,219,235,.66)' : 'rgba(213,229,243,.60)');
+      g.addColorStop(.48, 'rgba(174,199,221,.34)');
+      g.addColorStop(1, 'rgba(142,174,203,0)');
       cloudCtx.fillStyle = g;
       cloudCtx.beginPath();
-      cloudCtx.ellipse(x,y,rx,ry,0,0,Math.PI*2);
+      cloudCtx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
       cloudCtx.fill();
     }
-  }
+    return sprite;
+  });
 
   const makeDrop = (anywhere = false): RainDrop => ({
     x: Math.random() * width,
@@ -161,13 +204,15 @@ export function initWeather() {
   };
 
   const drawSky = (solar: ReturnType<typeof solarConditions>) => {
-    const cfg = settings[state];
-    const sky = ctx.createLinearGradient(0,0,0,height);
-    const warmth = Math.max(solar.dawn,solar.dusk);
-    const dark = state === 'storm' ? 0.23 : state === 'overcast' ? 0.12 : 0;
-    sky.addColorStop(0, `rgba(${solar.night > .6 ? '13,28,52' : warmth > .16 ? '255,167,111' : '115,164,207'},${0.10 + cloud * 0.12 + dark})`);
-    sky.addColorStop(.55, `rgba(105,145,183,${0.025 + haze * .24 + dark * .5})`);
-    sky.addColorStop(1, `rgba(40,72,101,${0.018 + haze * .18})`);
+    const warmth = Math.max(solar.dawn, solar.dusk);
+    const stormWeight = state === 'storm' ? .24 : state === 'overcast' || state === 'rain' ? .12 : 0;
+    const sky = ctx.createLinearGradient(0, 0, 0, height);
+    const topAlpha = .10 + cloud * .12 + stormWeight;
+    const warmAlpha = warmth * (1 - cloud * .58) * solar.daylight;
+    sky.addColorStop(0, `rgba(${solar.night > .6 ? '13,28,52' : warmth > .16 ? '255,167,111' : '115,164,207'},${topAlpha})`);
+    sky.addColorStop(.48, `rgba(105,145,183,${.025 + haze * .24 + stormWeight * .5})`);
+    sky.addColorStop(.82, `rgba(${warmAlpha > .08 ? '177,139,125' : '91,127,159'},${.018 + haze * .12 + warmAlpha * .08})`);
+    sky.addColorStop(1, `rgba(40,72,101,${.018 + haze * .18 + stormWeight * .12})`);
     ctx.fillStyle = sky;
     ctx.fillRect(0,0,width,height);
 
@@ -195,19 +240,21 @@ export function initWeather() {
       ctx.fillStyle='rgba(221,235,255,.42)'; ctx.fill();
     }
 
-    if (cloudCtx && cloud > .025) {
+    if (cloud > .025) {
+      const morphology = state === 'storm' || state === 'shower' ? 2
+        : state === 'overcast' || state === 'rain' ? 1 : 0;
+      const sprite = cloudSprites[morphology];
       for (const c of clouds) {
-        const alpha = clamp(cloud * c.alpha * (state === 'storm' ? 1.15 : 0.82),0,.78);
+        const alpha = clamp(cloud * c.alpha * (state === 'storm' ? 1.15 : 0.82), 0, .78);
         ctx.globalAlpha = alpha;
-        ctx.drawImage(cloudSprite,c.x,c.y,520*c.scale,190*c.scale);
+        ctx.drawImage(sprite, c.x, c.y, 520 * c.scale, 190 * c.scale);
       }
       ctx.globalAlpha = 1;
     }
   };
 
-  const drawRain = (dt: number) => {
+  const drawRain = (dt: number, wind: WeatherVector) => {
     if (rain < .025) return;
-    const wind = sampleWeatherWind(0,0,elapsed);
     const count = Math.round(120 * rain);
     ctx.beginPath();
     ctx.lineWidth = 1.05;
@@ -268,15 +315,46 @@ export function initWeather() {
       if (wasStorm && state!=='clearing') applyState('clearing');
     }
 
-    rain=lerp(rain,rainTarget,1-Math.exp(-dt*.34));
-    cloud=lerp(cloud,cloudTarget,1-Math.exp(-dt*.105));
-    haze=lerp(haze,hazeTarget,1-Math.exp(-dt*.085));
-    weatherWind=lerp(weatherWind,windTarget,1-Math.exp(-dt*.12));
-    const solar=solarConditions(new Date());
-    const phase=solar.night>.72?'night':solar.dawn>.34?'dawn':solar.dusk>.34?'dusk':'day';
-    if (phase!==lastPhase) { root.dataset.solarPhase=phase; lastPhase=phase; }
-    root.style.setProperty('--cloud-opacity-high',String((.08+cloud*.48)*cloudLoad));
-    root.style.setProperty('--cloud-opacity-low',String((.06+cloud*.36)*cloudLoad));
+    rain = lerp(rain, rainTarget, 1 - Math.exp(-dt * .34));
+    cloud = lerp(cloud, cloudTarget, 1 - Math.exp(-dt * .105));
+    haze = lerp(haze, hazeTarget, 1 - Math.exp(-dt * .085));
+    moisture = lerp(moisture, moistureTarget, 1 - Math.exp(-dt * .075));
+    instability = lerp(instability, instabilityTarget, 1 - Math.exp(-dt * .09));
+    weatherWind = lerp(weatherWind, windTarget, 1 - Math.exp(-dt * .12));
+    const solar = solarConditions(new Date());
+    const phase = solar.night > .72 ? 'night' : solar.dawn > .34 ? 'dawn' : solar.dusk > .34 ? 'dusk' : 'day';
+    if (phase !== lastPhase) { root.dataset.solarPhase = phase; lastPhase = phase; }
+
+    // Publish one coherent environmental snapshot for the flock and rain.
+    // The expensive direction/gust trigonometry is evaluated once per weather frame.
+    const wind = sampleWeatherWind(0, 0, elapsed);
+    environment.windX = wind.x;
+    environment.windY = wind.y;
+    environment.windStrength = Math.hypot(wind.x, wind.y);
+    environment.cloudCover = cloud;
+    environment.precipitation = rain;
+    environment.haze = haze;
+    environment.moisture = moisture;
+    environment.instability = instability;
+    environment.turbulence = clamp(instability * .56 + environment.windStrength * .27 + rain * .17, 0, 1);
+    environment.solarIntensity = solar.daylight * (1 - cloud * .66);
+    environment.lightWarmth = Math.max(solar.dawn, solar.dusk) * (1 - cloud * .52);
+
+    // CSS custom properties are updated at 4 Hz and only when meaningfully
+    // changed; the weather canvas itself remains the 30 fps visual layer.
+    if (now - lastCloudCssAt > 250) {
+      const high = Math.round((.08 + cloud * .48) * cloudLoad * 100) / 100;
+      const low = Math.round((.06 + cloud * .36) * cloudLoad * 100) / 100;
+      if (Math.abs(high - lastCloudHigh) >= .01) {
+        root.style.setProperty('--cloud-opacity-high', String(high));
+        lastCloudHigh = high;
+      }
+      if (Math.abs(low - lastCloudLow) >= .01) {
+        root.style.setProperty('--cloud-opacity-low', String(low));
+        lastCloudLow = low;
+      }
+      lastCloudCssAt = now;
+    }
 
     ctx.clearRect(0,0,width,height);
     if (!reducedMotion) {
@@ -294,7 +372,7 @@ export function initWeather() {
       mist.addColorStop(1,`rgba(173,199,220,${haze*.34})`);
       ctx.fillStyle=mist; ctx.fillRect(0,height*.42,width,height*.58);
     }
-    drawRain(dt);
+    drawRain(dt, wind);
 
     if (state==='storm') {
       lightningWait-=dt;
