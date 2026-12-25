@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { MultiscaleFlowField } from './multiscale-flow';
+import { sampleWeatherWind } from './weather';
 
 type Bird = {
   root: THREE.Group;
@@ -407,10 +408,11 @@ export function initMurmuration(canvas: HTMLCanvasElement) {
       const wander = Math.sin(now * 0.00031 + bird.phase * 1.7) * 0.0045;
       const crosswind = Math.cos(now * 0.00023 + bird.phase * 0.83) * 0.0035;
       const ambientFlow = flowField.sample(bird.x, bird.y);
+      const weatherWind = sampleWeatherWind(bird.x, bird.y, now / 1000);
       const fx = sx * 0.035 + cohesionX + alignmentX
-        + px * pointerWeight + wander + ambientFlow.x * 0.0042;
+        + px * pointerWeight + wander + ambientFlow.x * 0.0042 + weatherWind.x * 0.0025;
       const fy = sy * 0.035 + cohesionY + alignmentY
-        + py * pointerWeight + crosswind + ambientFlow.y * 0.0042;
+        + py * pointerWeight + crosswind + ambientFlow.y * 0.0042 + weatherWind.y * 0.0025;
       const force = Math.hypot(fx, fy);
       const maxForce = 0.035;
       const limitedFx = force > maxForce ? fx * maxForce / force : fx;
