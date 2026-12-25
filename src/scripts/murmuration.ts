@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { MultiscaleFlowField } from './multiscale-flow';
-import { sampleWeatherWind } from './weather';
+import { readWeatherEnvironment } from './weather';
 
 type Bird = {
   root: THREE.Group;
@@ -17,6 +17,7 @@ type Bird = {
   previousHeading: number;
   scale: number;
   wingRateHz: number;
+  wingPhase: number;
   wingAmplitude: number;
   lastWaveletAt: number;
 };
@@ -335,6 +336,7 @@ function createBird(index: number, x: number, y: number, assets: BirdAssets): Bi
     scale: 0.78 + (index % 4) * 0.075,
     // Narrow, species-like cruising range avoids conspicuous fast outliers.
     wingRateHz: 0.88 + Math.random() * 0.14,
+    wingPhase: 0,
     wingAmplitude: 0.72 + Math.random() * 0.16,
     lastWaveletAt: -Infinity,
   };
@@ -426,6 +428,11 @@ export function initMurmuration(canvas: HTMLCanvasElement) {
     lastRenderTime = now;
     const step = dt * 60;
     flowField.advance(dt);
+    // One read per simulation frame; all birds share the same atmospheric state.
+    const atmosphere = readWeatherEnvironment();
+    const windX = atmosphere.windX;
+    const windY = atmosphere.windY;
+    const turbulence = atmosphere.turbulence;
     const idle = now - pointer.lastMove > 1800;
     const influence = pointer.active && !idle ? 0.78 : 0.18;
     const goalX = pointer.x * influence + Math.sin(now * 0.00021) * 35 * (1 - influence);
@@ -489,8 +496,9 @@ export function initMurmuration(canvas: HTMLCanvasElement) {
 
       let cohesionX = 0, cohesionY = 0, alignmentX = 0, alignmentY = 0;
       if (neighbours > 0.001) {
-        cohesionX = (nx / neighbours - bird.x) * 0.000075;
-        cohesionY = (ny / neighbours - bird.y) * 0.000075;
+        const cohesionScale = 0.000075 * (1 - turbulence * 0.20);
+        cohesionX = (nx / neighbours - bird.x) * cohesionScale;
+        cohesionY = (ny / neighbours - bird.y) * cohesionScale;
       }
       if (alignmentCount > 0.001) {
         alignmentX = (ax / alignmentCount - bird.vx) * 0.018;
@@ -509,11 +517,14 @@ export function initMurmuration(canvas: HTMLCanvasElement) {
       const wander = Math.sin(now * 0.00031 + bird.phase * 1.7) * 0.0045;
       const crosswind = Math.cos(now * 0.00023 + bird.phase * 0.83) * 0.0035;
       const ambientFlow = flowField.sample(bird.x, bird.y);
-      const weatherWind = sampleWeatherWind(bird.x, bird.y, now / 1000);
-      const fx = sx * 0.035 + cohesionX + alignmentX
-        + px * pointerWeight + wander + ambientFlow.x * 0.0042 + weatherWind.x * 0.0025;
-      const fy = sy * 0.035 + cohesionY + alignmentY
-        + py * pointerWeight + crosswind + ambientFlow.y * 0.0042 + weatherWind.y * 0.0025;
+      const windDrag = 0.0011 + atmosphere.windStrength * 0.00065;
+      const windForceX = (windX - bird.vx * 0.12) * windDrag;
+      const windForceY = (windY - bird.vy * 0.12) * windDrag;
+      const separationScale = 0.035 * (1 + turbulence * 0.16);
+      const fx = sx * separationScale + cohesionX + alignmentX
+        + px * pointerWeight + wander + ambientFlow.x * 0.0042 + windForceX;
+      const fy = sy * separationScale + cohesionY + alignmentY
+        + py * pointerWeight + crosswind + ambientFlow.y * 0.0042 + windForceY;
       const force = Math.hypot(fx, fy);
       const maxForce = 0.035;
       const limitedFx = force > maxForce ? fx * maxForce / force : fx;
@@ -550,9 +561,11 @@ export function initMurmuration(canvas: HTMLCanvasElement) {
       bird.root.position.set(bird.x, bird.y, index * 0.12);
       bird.root.rotation.set(0, 0, heading + clamp(turn * 4.8, -0.32, 0.32));
       const speedFactor = clamp(speed / 1.1, 0.65, 1.35);
-      // Cadence is in cycles/second and varies only slightly between birds.
-      // Forward speed changes stroke amplitude, not cadence.
-      const wingPhase = now * 0.001 * Math.PI * 2 * bird.wingRateHz + bird.phase;
+      const headwind = clamp(-(bird.vx * windX + bird.vy * windY) / Math.max(speed * .8, .34), -1, 1);
+      const cadence = bird.wingRateHz * (1 + Math.max(0, headwind) * .085 + turbulence * .035);
+      // Integrating cadence preserves phase continuity as wind and effort change.
+      bird.wingPhase += dt * Math.PI * 2 * cadence;
+      const wingPhase = bird.wingPhase + bird.phase;
       const cycle = ((wingPhase / (Math.PI * 2)) % 1 + 1) % 1;
       const downstrokeShare = 0.42;
       const downstroke = cycle < downstrokeShare;
@@ -566,8 +579,10 @@ export function initMurmuration(canvas: HTMLCanvasElement) {
         : bezierEase(strokeProgress, 0.32, 0.04, 0.62, 0.96);
       const stroke = downstroke ? 1 - 2 * strokeCurve : -1 + 2 * strokeCurve;
       const recovery = downstroke ? 0 : Math.sin(Math.PI * strokeProgress);
-      const flap = stroke * bird.wingAmplitude * (0.94 + speedFactor * 0.055);
-      const bank = clamp(turn * 2.5, -0.3, 0.3);
+      const effort = 0.94 + speedFactor * 0.055 + Math.max(0, headwind) * 0.055 + turbulence * 0.025;
+      const flap = stroke * bird.wingAmplitude * effort;
+      const crosswindLoad = (-bird.vy * windX + bird.vx * windY) / Math.max(speed, .42);
+      const bank = clamp(turn * 2.5 + crosswindLoad * 0.045, -0.3, 0.3);
       const flutter = Math.sin(wingPhase * 2 + bird.phase * 0.37) * 0.025;
       bird.leftWing.rotation.x = flap + bank + flutter;
       bird.rightWing.rotation.x = -flap + bank - flutter;
