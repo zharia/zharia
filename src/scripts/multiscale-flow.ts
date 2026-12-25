@@ -10,6 +10,8 @@ type WaveletAnchor = {
   orbitY: number;
   orbitRate: number;
   orientation: number;
+  directionX: number;
+  directionY: number;
 };
 
 type Disturbance = {
@@ -22,6 +24,17 @@ type Disturbance = {
   scale: number;
   strength: number;
   orientation: number;
+};
+
+type PreparedWavelet = {
+  centreX: number;
+  centreY: number;
+  invScale: number;
+  scale: number;
+  amplitude: number;
+  kx: number;
+  ky: number;
+  phaseOffset: number;
 };
 
 // A compact, deterministic multiscale field. Each travelling packet is the
@@ -37,15 +50,46 @@ export class MultiscaleFlowField {
     { scale: 82, amplitude: 0.052, waveNumber: 2.5, angularSpeed: 0.72, phase: 1.3, orbitX: 0.39, orbitY: 0.35, orbitRate: 0.16, orientation: 1.9 },
     { scale: 68, amplitude: 0.044, waveNumber: 2.8, angularSpeed: -0.63, phase: 5.6, orbitX: 0.31, orbitY: 0.4, orbitRate: -0.14, orientation: 2.8 },
   ];
+  private readonly preparedAnchors: PreparedWavelet[] = this.anchors.map(() => ({
+    centreX: 0, centreY: 0, invScale: 0, scale: 0, amplitude: 0,
+    kx: 0, ky: 0, phaseOffset: 0,
+  }));
+
+  constructor() {
+    this.prepareAnchors();
+  }
+
+  private prepareAnchors() {
+    const t = this.elapsed;
+    for (let i = 0; i < this.anchors.length; i++) {
+      const wavelet = this.anchors[i];
+      const state = this.preparedAnchors[i];
+      const orbitPhase = t * wavelet.orbitRate + wavelet.phase;
+      const angle = wavelet.orientation + Math.sin(orbitPhase) * 0.38;
+      state.centreX = Math.sin(orbitPhase) * 560 * wavelet.orbitX;
+      state.centreY = Math.cos(t * wavelet.orbitRate * 0.83 + wavelet.phase * 1.31) * 390 * wavelet.orbitY;
+      state.invScale = 1 / wavelet.scale;
+      state.scale = wavelet.scale;
+      state.amplitude = wavelet.amplitude;
+      state.kx = Math.cos(angle) * wavelet.waveNumber * state.invScale;
+      state.ky = Math.sin(angle) * wavelet.waveNumber * state.invScale;
+      state.phaseOffset = -t * wavelet.angularSpeed + wavelet.phase;
+    }
+  }
 
   advance(dt: number) {
     this.elapsed += dt;
-    for (const event of this.disturbances) {
+    // Compact expired disturbances in place; avoid allocating a new array each frame.
+    let write = 0;
+    for (let read = 0; read < this.disturbances.length; read++) {
+      const event = this.disturbances[read];
       event.age += dt;
       event.x += event.vx * dt;
       event.y += event.vy * dt;
+      if (event.age < event.lifetime) this.disturbances[write++] = event;
     }
-    this.disturbances = this.disturbances.filter((event) => event.age < event.lifetime);
+    this.disturbances.length = write;
+    this.prepareAnchors();
   }
 
   // A deliberate local turn seeds a short-lived disturbance. The pulse travels
@@ -64,34 +108,29 @@ export class MultiscaleFlowField {
       age: 0, lifetime: 2.8, scale: 54 + intensity * 28,
       strength: Math.max(0.12, Math.min(intensity, 0.8)) * 0.42,
       orientation: Math.atan2(vy, vx),
+      directionX: vx / speed,
+      directionY: vy / speed,
     });
   }
 
   sample(x: number, y: number): FlowVector {
     let fx = 0;
     let fy = 0;
-    const t = this.elapsed;
-
-    for (const wavelet of this.anchors) {
-      const angle = wavelet.orientation + Math.sin(t * wavelet.orbitRate + wavelet.phase) * 0.38;
-      const centreX = Math.sin(t * wavelet.orbitRate + wavelet.phase) * 560 * wavelet.orbitX;
-      const centreY = Math.cos(t * wavelet.orbitRate * 0.83 + wavelet.phase * 1.31) * 390 * wavelet.orbitY;
-      const dx = x - centreX;
-      const dy = y - centreY;
-      const invScale = 1 / wavelet.scale;
-      const radius2 = (dx * dx + dy * dy) * invScale * invScale;
+    for (let i = 0; i < this.preparedAnchors.length; i++) {
+      const state = this.preparedAnchors[i];
+      const dx = x - state.centreX;
+      const dy = y - state.centreY;
+      const radius2 = (dx * dx + dy * dy) * state.invScale * state.invScale;
       if (radius2 > 13) continue;
       const envelope = Math.exp(-0.5 * radius2);
-      const kx = Math.cos(angle) * wavelet.waveNumber * invScale;
-      const ky = Math.sin(angle) * wavelet.waveNumber * invScale;
-      const phase = (dx * kx + dy * ky) - t * wavelet.angularSpeed + wavelet.phase;
+      const phase = (dx * state.kx + dy * state.ky) + state.phaseOffset;
       const oscillation = Math.cos(phase);
       const sine = Math.sin(phase);
-      const gradientX = envelope * (-dx * invScale * invScale * oscillation - kx * sine);
-      const gradientY = envelope * (-dy * invScale * invScale * oscillation - ky * sine);
+      const gradientX = envelope * (-dx * state.invScale * state.invScale * oscillation - state.kx * sine);
+      const gradientY = envelope * (-dy * state.invScale * state.invScale * oscillation - state.ky * sine);
       // Rotate the scalar-potential gradient by 90 degrees (the 2D curl).
-      fx += wavelet.amplitude * gradientY * wavelet.scale;
-      fy -= wavelet.amplitude * gradientX * wavelet.scale;
+      fx += state.amplitude * gradientY * state.scale;
+      fy -= state.amplitude * gradientX * state.scale;
     }
 
     for (const event of this.disturbances) {
@@ -102,7 +141,7 @@ export class MultiscaleFlowField {
       const radius2 = (dx * dx + dy * dy) / (scale * scale);
       if (radius2 > 12) continue;
       const envelope = Math.exp(-0.5 * radius2) * (1 - ageRatio) ** 2;
-      const wavePhase = (dx * Math.cos(event.orientation) + dy * Math.sin(event.orientation)) / scale * 2.1 - event.age * 3.2;
+      const wavePhase = (dx * event.directionX + dy * event.directionY) / scale * 2.1 - event.age * 3.2;
       const pulse = Math.cos(wavePhase);
       const swirl = event.strength * envelope * pulse;
       fx += -dy / scale * swirl;
