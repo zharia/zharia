@@ -1,8 +1,8 @@
 ---
 import '../../styles/global.css';
 const base = import.meta.env.BASE_URL;
-const title = 'A Murmuration of Ideas — Boids, Emergence & Collective Behaviour';
-const description = 'A plain-language field note on the interactive murmuration: local flocking rules, articulated flight, multiscale wavelet-inspired dynamics, and the wider ideas it reflects.';
+const title = 'Murmuration & Atmosphere — Collective Behaviour, Flight & Procedural Weather';
+const description = 'An illustrated field note on emergent flocking, multiscale flow, articulated flight and a shared procedural weather system that shapes the sky and the birds beneath it.';
 ---
 
 <!doctype html>
@@ -76,11 +76,11 @@ const description = 'A plain-language field note on the interactive murmuration:
       <section class="murm-hero">
         <div class="murm-hero-grid" aria-hidden="true"></div>
         <div class="murm-hero-content">
-          <div class="murm-kicker"><span></span> FIELD NOTE / COLLECTIVE INTELLIGENCE</div>
-          <p class="murm-overline">A small flock. A larger question.</p>
-          <h1>How a murmuration<br />finds <em>its own shape.</em></h1>
-          <p class="murm-lede">Twenty-two little birds, no conductor, no master plan. Just local decisions, a changing environment and a surprising amount of collective character.</p>
-          <div class="murm-hero-meta"><span>AN INTERACTIVE SYSTEMS EXPERIMENT</span><span>COMPUTATION / EMERGENCE / FLIGHT</span></div>
+          <div class="murm-kicker"><span></span> FIELD NOTE / COLLECTIVE INTELLIGENCE &amp; ATMOSPHERIC SYSTEMS</div>
+          <p class="murm-overline">A flock beneath a changing sky.</p>
+          <h1>Collective motion<br />under <em>living weather.</em></h1>
+          <p class="murm-lede">Twenty-two independent birds move beneath an evolving procedural atmosphere. Local flocking, multiscale flow, wind, cloud, light and flight mechanics combine to create a small environment with a life of its own.</p>
+          <div class="murm-hero-meta"><span>AN INTERACTIVE ENVIRONMENTAL SYSTEM</span><span>EMERGENCE / WEATHER / FLIGHT</span></div>
         </div>
         <div class="murm-hero-art" aria-hidden="true">
           <svg viewBox="0 0 720 470" role="presentation">
@@ -176,8 +176,28 @@ const description = 'A plain-language field note on the interactive murmuration:
           </div>
         </section>
 
+      <section class="murm-weather-section">
+          <p class="murm-section-label">04 / THE SHARED ENVIRONMENT</p>
+          <div class="murm-weather-heading">
+            <h2>A changing sky.<br /><em>One coherent state.</em></h2>
+            <p>The weather is no longer a collection of independent visual effects. It is a compact environmental model whose variables influence one another — and whose wind is also felt by the flock.</p>
+          </div>
+          <div class="murm-weather-grid">
+            <article><span>01 / STATE</span><h3>Atmospheric conditions</h3><p>Cloud cover, moisture, instability, precipitation, haze and wind evolve towards condition-specific targets. Smooth transitions make a shower, storm or clearing phase feel like a progression rather than a switch being thrown.</p></article>
+            <article><span>02 / SKY</span><h3>Cloud form and illumination</h3><p>Three pre-rendered cloud morphologies represent wispy high formations, broad layered cover and deeper convective clouds. Cloud cover attenuates sunlight; dawn, dusk, overcast and storm conditions shift the sky's colour and luminosity.</p></article>
+            <article><span>03 / FLIGHT</span><h3>Wind has consequences</h3><p>The flock reads one shared weather snapshot per frame. Wind contributes gentle drift, crosswind affects banking, turbulence modifies local spacing, and headwind modestly changes wingbeat effort and cadence. Local flocking remains in command.</p></article>
+            <article><span>04 / CONTINUITY</span><h3>A small environmental narrative</h3><p>Conditions progress through clear skies, broken cloud, overcast, rain, clearing, haze, showers and mist. Wet phases can give way to sunlight and a transient rainbow. Every visit begins from a different point in the authored cycle.</p></article>
+          </div>
+          <div class="murm-weather-model">
+            <div><span>SHARED ENVIRONMENTAL STATE</span><strong>One prepared snapshot</strong></div>
+            <div class="murm-weather-fields"><span>WIND</span><span>CLOUD</span><span>MOISTURE</span><span>INSTABILITY</span><span>RAIN</span><span>SOLAR LIGHT</span></div>
+            <p>One update, many consequences. The weather engine prepares the state; the sky renderer, rain and bird simulation consume it without maintaining competing versions of the environment.</p>
+          </div>
+          <p class="murm-weather-caveat">This is a procedural environmental model, not a live forecast or a meteorological simulation. The solar cycle follows the visitor's local clock; no location data or external weather service is used.</p>
+        </section>
+
         <section class="murm-mechanics-section">
-          <p class="murm-section-label">04 / THE BIRDS ARE NOT ARROWS</p>
+          <p class="murm-section-label">05 / THE BIRDS ARE NOT ARROWS</p>
           <h2>Flight is part of<br /><em>the computation.</em></h2>
           <p class="murm-section-intro">A convincing flock needs more than good trajectories. Each individual must look as though it can actually fly.</p>
           <div class="murm-mechanics-grid">
@@ -189,7 +209,7 @@ const description = 'A plain-language field note on the interactive murmuration:
         </section>
 
         <section class="murm-innovation-section">
-          <p class="murm-section-label">05 / WHAT IS DISTINCTIVE HERE?</p>
+          <p class="murm-section-label">06 / WHAT IS DISTINCTIVE HERE?</p>
           <h2>Not a new law of nature.<br /><em>A deliberate synthesis.</em></h2>
           <p class="murm-section-intro">The underlying ingredients have precedents in flocking research, procedural animation, biomechanics and fluid-inspired modelling. The distinctive work here is their integration into one small, browser-native experiment.</p>
           <div class="murm-innovation-list">
@@ -203,7 +223,7 @@ const description = 'A plain-language field note on the interactive murmuration:
         </section>
 
         <section class="murm-profile-section">
-          <p class="murm-section-label">06 / THE WIDER INTELLECTUAL MAP</p>
+          <p class="murm-section-label">07 / THE WIDER INTELLECTUAL MAP</p>
           <h2>A flock is a small<br /><em>model of bigger questions.</em></h2>
           <p class="murm-section-intro">The animation is also a creative reflection of recurring themes elsewhere in this portfolio. These are conceptual connections, not claims that one project formally implements or proves another.</p>
           <div class="murm-connections">
@@ -236,17 +256,20 @@ const description = 'A plain-language field note on the interactive murmuration:
         </section>
 
         <section class="murm-technical">
-          <p class="murm-section-label">07 / UNDER THE SURFACE</p>
+          <p class="murm-section-label">08 / UNDER THE SURFACE</p>
           <h2>The current model,<br /><em>in plain numbers.</em></h2>
           <div class="murm-stats">
-            <div><strong>22</strong><span>individual birds</span></div>
-            <div><strong>7</strong><span>nearest neighbours considered at most</span></div>
+            <div><strong>22</strong><span>independent bird agents</span></div>
+            <div><strong>7</strong><span>nearest flock neighbours considered</span></div>
             <div><strong>6</strong><span>background flow packets</span></div>
-            <div><strong>3</strong><span>spatial scales</span></div>
-            <div><strong>18</strong><span>maximum transient disturbances</span></div>
-            <div><strong>3D</strong><span>articulated Three.js scene</span></div>
+            <div><strong>3</strong><span>multiscale flow bands</span></div>
+            <div><strong>3</strong><span>pre-rendered cloud morphologies</span></div>
+            <div><strong>120</strong><span>maximum bounded rain drops</span></div>
+            <div><strong>30 / 60</strong><span>weather / bird frame-rate caps</span></div>
+            <div><strong>18</strong><span>maximum transient flow disturbances</span></div>
+            <div><strong>3D</strong><span>articulated Three.js bird scene</span></div>
           </div>
-          <p class="murm-technical-note">These figures describe the current implementation, not universal biological constants. The flock is intentionally small so that the animation remains a subtle part of the portfolio rather than becoming its entire personality.</p>
+          <p class="murm-technical-note">These figures describe the current implementation, not universal biological constants. The flock is intentionally small so that the animation remains a subtle part of the portfolio rather than becoming its entire personality. The weather additions reuse the existing canvas, cloud instances, rain population and animation loops; they add state coherence, not another layer of continuous simulation.</p>
           <a class="murm-source-link" href="https://github.com/zharia/zharia/tree/main/src/scripts">Inspect the implementation on GitHub <span>↗</span></a>
         </section>
       </article>
@@ -254,7 +277,7 @@ const description = 'A plain-language field note on the interactive murmuration:
 
     <footer class="murm-footer">
       <a href={base}>← Return to the profile</a>
-      <span>CRAIG PEACOCK / SYSTEMS · INTELLIGENCE · ENTERPRISE</span>
+      <span>SYSTEMS · INTELLIGENCE · ATMOSPHERE</span>
       <a href="https://github.com/zharia/zharia" target="_blank" rel="noreferrer">SOURCE ↗</a>
     </footer>
   
@@ -335,6 +358,23 @@ const description = 'A plain-language field note on the interactive murmuration:
   .scale-small { width:34%;height:34%;top:33%;left:33%;transform:rotate(-12deg);border-color:#c3ed8b66; }
   .scale-core { width:12px;height:12px;border-radius:50%;background:#c3ed8b;box-shadow:0 0 32px #c3ed8b99; }
   .murm-scale-visual>p { position:absolute;bottom:-35px;text-align:center;color:#617e98;font:8px/1.8 var(--mono);letter-spacing:.13em; }
+  .murm-weather-section { padding:135px 0;border-bottom:1px solid var(--line); }
+  .murm-weather-heading { display:grid;grid-template-columns:.85fr 1.15fr;gap:8%;align-items:center;margin-bottom:42px; }
+  .murm-weather-heading h2 { margin:0;font:600 clamp(38px,4.7vw,60px)/1.04 var(--display);letter-spacing:-.065em; }
+  .murm-weather-heading h2 em { color:var(--blue);font-style:normal; }
+  .murm-weather-heading>p { max-width:560px;margin:0;color:var(--muted);font-size:12px;line-height:1.95; }
+  .murm-weather-grid { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px solid var(--line-bright);border-left:1px solid var(--line-bright); }
+  .murm-weather-grid article { min-height:205px;padding:25px;border-right:1px solid var(--line-bright);border-bottom:1px solid var(--line-bright);background:linear-gradient(145deg,#10223555,transparent); }
+  .murm-weather-grid article>span,.murm-weather-model>div:first-child>span { color:var(--acid);font:8px var(--mono);letter-spacing:.12em; }
+  .murm-weather-grid h3 { margin:17px 0 10px;font:600 20px/1.25 var(--display);letter-spacing:-.035em; }
+  .murm-weather-grid p { margin:0;color:var(--muted);font-size:11px;line-height:1.9; }
+  .murm-weather-model { display:grid;grid-template-columns:.7fr 1.3fr;gap:22px;align-items:center;margin-top:22px;padding:25px;border:1px solid #80bfff33;background:linear-gradient(110deg,#12304a77,#0b1926); }
+  .murm-weather-model>div:first-child { display:grid;gap:9px; }
+  .murm-weather-model>div:first-child strong { color:#e2effa;font:600 19px var(--display); }
+  .murm-weather-fields { display:flex;flex-wrap:wrap;gap:7px; }
+  .murm-weather-fields span { padding:7px 9px;border:1px solid var(--line-bright);color:#b8d5ee;font:8px var(--mono);letter-spacing:.08em; }
+  .murm-weather-model>p { grid-column:1/-1;margin:0;padding-top:17px;border-top:1px solid var(--line);color:#91a9bd;font-size:10px;line-height:1.85; }
+  .murm-weather-caveat { margin:19px 0 0;color:#7f96aa;font-size:9px;line-height:1.8; }
   .murm-mechanics-section { padding:135px 0;border-bottom:1px solid var(--line); }
   .murm-mechanics-grid { display:grid;grid-template-columns:repeat(2,1fr);border-top:1px solid var(--line);border-left:1px solid var(--line); }
   .murm-mechanics-grid article { min-height:190px;padding:25px;border-right:1px solid var(--line);border-bottom:1px solid var(--line); }
@@ -374,6 +414,7 @@ const description = 'A plain-language field note on the interactive murmuration:
     .murm-hero-art { max-width:620px;width:100%;margin:20px auto 0; }
     .murm-hero-art svg { width:100%;margin:0; }
     .murm-intro,.murm-wave-section { grid-template-columns:1fr;gap:38px;padding:100px 0; }
+    .murm-weather-heading { grid-template-columns:1fr;gap:18px; }
     .murm-section-label { margin:0; }
     .murm-scale-visual { max-width:360px;margin:15px auto 35px; }
   }
@@ -382,7 +423,10 @@ const description = 'A plain-language field note on the interactive murmuration:
     .murm-hero h1 { font-size:clamp(48px,13vw,68px); }
     .murm-hero-meta { gap:10px 18px;margin-top:35px; }
     .murm-article { width:calc(100% - 42px); }
-    .murm-intro,.murm-rule-section,.murm-wave-section,.murm-mechanics-section,.murm-innovation-section,.murm-profile-section,.murm-technical { padding:85px 0; }
+    .murm-intro,.murm-rule-section,.murm-wave-section,.murm-weather-section,.murm-mechanics-section,.murm-innovation-section,.murm-profile-section,.murm-technical { padding:85px 0; }
+    .murm-weather-grid { grid-template-columns:1fr; }
+    .murm-weather-model { grid-template-columns:1fr; }
+    .murm-weather-model>p { grid-column:auto; }
     .murm-rule-grid,.murm-connections { grid-template-columns:1fr; }
     .murm-rule-card { min-height:250px; }
     .murm-mechanics-grid,.murm-stats { grid-template-columns:1fr 1fr; }
