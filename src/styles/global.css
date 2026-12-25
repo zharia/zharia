@@ -849,7 +849,7 @@ body::after {
 }
 body::before {
   top:7vh;
-  opacity:.34;
+  opacity:calc(var(--cloud-opacity-high,.34) * var(--cloud-load,1));
   filter:blur(17px) saturate(.95);
   background-image:
     radial-gradient(ellipse 10% 37% at 9% 63%,rgba(194,218,239,.76) 0%,rgba(137,174,207,.42) 48%,transparent 78%),
@@ -860,12 +860,13 @@ body::before {
     radial-gradient(ellipse 14% 51% at 72% 48%,rgba(181,211,237,.72) 0%,rgba(121,163,201,.38) 51%,transparent 81%),
     radial-gradient(ellipse 11% 39% at 84% 62%,rgba(194,220,240,.70) 0%,rgba(128,169,205,.37) 50%,transparent 80%),
     radial-gradient(ellipse 18% 30% at 46% 78%,rgba(126,166,202,.40) 0%,transparent 80%);
-  animation:cloud-drift-high 34s linear infinite;
+  animation:cloud-drift-high var(--cloud-speed-high,34s) linear infinite;
+  animation-delay:var(--cloud-phase-high,0s);
 }
 body::after {
   top:48vh;
   left:-24vw;
-  opacity:.25;
+  opacity:calc(var(--cloud-opacity-low,.25) * var(--cloud-load,1));
   filter:blur(22px) saturate(.88);
   background-image:
     radial-gradient(ellipse 12% 40% at 5% 60%,rgba(169,200,228,.66) 0%,rgba(111,153,192,.34) 50%,transparent 80%),
@@ -876,7 +877,8 @@ body::after {
     radial-gradient(ellipse 16% 54% at 80% 45%,rgba(175,206,233,.66) 0%,rgba(113,156,195,.34) 51%,transparent 82%),
     radial-gradient(ellipse 12% 39% at 94% 62%,rgba(171,202,229,.62) 0%,rgba(109,152,191,.31) 50%,transparent 80%),
     radial-gradient(ellipse 20% 28% at 56% 79%,rgba(111,153,191,.35) 0%,transparent 82%);
-  animation:cloud-drift-low 49s linear infinite;
+  animation:cloud-drift-low var(--cloud-speed-low,49s) linear infinite;
+  animation-delay:var(--cloud-phase-low,0s);
 }
 @keyframes cloud-drift-high {
   0% { transform:translate3d(-17vw,0,0) scale(1); }
@@ -893,8 +895,8 @@ body::after {
   100% { transform:translate3d(16vw,.7vh,0) scale(1.015); }
 }
 @media (max-width:700px) {
-  body::before { opacity:.30;filter:blur(14px) saturate(.9); }
-  body::after { opacity:.22;filter:blur(19px) saturate(.84); }
+  body::before { opacity:calc(var(--cloud-opacity-high,.30) * var(--cloud-load,1));filter:blur(14px) saturate(.9); }
+  body::after { opacity:calc(var(--cloud-opacity-low,.22) * var(--cloud-load,1));filter:blur(19px) saturate(.84); }
 }
 @media (prefers-reduced-motion:reduce) {
   body::before,body::after { animation:none;transform:none; }
