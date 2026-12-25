@@ -483,6 +483,8 @@ const stockImage = (id, width = 900) => `https://images.unsplash.com/${id}?auto=
       }));
 
 
+      import('../scripts/weather').then(({ initWeather }) => initWeather());
+
       const boidCanvas = document.querySelector('.boid-field');
       if (boidCanvas instanceof HTMLCanvasElement) {
         import('../scripts/murmuration').then(({ initMurmuration }) => initMurmuration(boidCanvas));
