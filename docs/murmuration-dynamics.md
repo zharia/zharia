@@ -96,7 +96,7 @@ The resulting bird scene has four mesh draw calls per bird (body, tail and two w
 
 - Rain is rendered at 30 fps; the bird scene retains its 60 fps budget.
 - All rain streaks are batched into one canvas path and one stroke per weather frame.
-- The rain population is bounded to 24–84 particles.
+- The rain population is bounded to 120 drops; active strokes are batched into one path and one stroke.
 - Rain and the flock consume the same prepared wind vector; prevailing direction and gust trigonometry are evaluated once per weather frame.
 - The weather canvas backing store is capped at 1920 pixels on its longest edge, and uses native resolution below that threshold.
 - Three cloud morphologies are pre-rendered once and reused by the existing seven cloud instances; the number of cloud draw calls is unchanged.
