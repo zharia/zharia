@@ -36,7 +36,6 @@ function solarConditions(now: Date) {
 
 export function initWeather() {
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const clouds = [document.body, document.body].map((_, index) => document.querySelector(index === 0 ? 'body::before' : 'body::after'));
   // Pseudo-elements cannot be selected; randomise their CSS animation phase and density.
   document.documentElement.style.setProperty('--cloud-load', randomBetween(0.82, 1.18).toFixed(3));
   document.documentElement.style.setProperty('--cloud-phase-high', `${-Math.round(Math.random() * 100000)}ms`);
@@ -67,7 +66,7 @@ export function initWeather() {
   let disposed = false;
   let lastRender = 0;
   let state: WeatherKind;
-  let stateRemaining = randomBetween(38, 92);
+  let stateRemaining = randomBetween(110, 240);
   let rainIntensity = 0;
   let rainTarget = 0;
   let windTarget = weatherWind;
@@ -76,7 +75,10 @@ export function initWeather() {
   let lightningRemaining = 0;
   let lightningFlash = 0;
   let hazeStrength = randomBetween(0.025, 0.075);
+  let hazeTarget = hazeStrength;
   let cloudAmount = 0.45;
+  let cloudTarget = 0.45;
+  let lastAtmosphereUpdate = 0;
   let lastSolarPhase = '';
   const choices: Array<[WeatherKind, number]> = [
     ['clear', 25], ['partly-cloudy', 29], ['overcast', 15],
@@ -107,8 +109,8 @@ export function initWeather() {
     const target = settings[state];
     rainTarget = target.rain;
     windTarget = target.wind * randomBetween(0.84, 1.18);
-    cloudAmount = target.clouds;
-    hazeStrength = target.haze;
+    cloudTarget = target.clouds;
+    hazeTarget = target.haze;
   };
   setWeatherTargets();
 
@@ -157,7 +159,7 @@ export function initWeather() {
     for (let i = 0; i < colours.length; i++) {
       context.beginPath();
       context.arc(cx, cy, radius - i * 7, Math.PI, Math.PI * 2);
-      context.strokeStyle = colours[i].replace(/\.(\d+)\)/, (_, n) => `.${Math.round(Number(n) * fade)} )`);
+      context.strokeStyle = colours[i].replace(/,([0-9.]+)\)/, (_, alpha) => `,${Number(alpha) * fade})`);
       context.lineWidth = 5;
       context.stroke();
     }
@@ -179,19 +181,27 @@ export function initWeather() {
     if (stateRemaining <= 0) {
       const wasWet = rainIntensity > 0.2;
       state = chooseWeather(state);
-      stateRemaining = randomBetween(42, 105);
+      stateRemaining = randomBetween(150, 360);
       setWeatherTargets();
       if (wasWet && rainTarget < 0.1 && Math.random() < 0.58) rainbowEligible = true;
       if (state === 'storm') lightningRemaining = randomBetween(5, 13);
     }
     rainIntensity = lerp(rainIntensity, rainTarget, 1 - Math.exp(-dt * 0.24));
     weatherWind = lerp(weatherWind, windTarget, 1 - Math.exp(-dt * 0.12));
+    cloudAmount = lerp(cloudAmount, cloudTarget, 1 - Math.exp(-dt * 0.08));
+    hazeStrength = lerp(hazeStrength, hazeTarget, 1 - Math.exp(-dt * 0.08));
+    if (now - lastAtmosphereUpdate > 1800) {
+      document.documentElement.style.setProperty('--cloud-opacity-high', (0.10 + cloudAmount * 0.27).toFixed(3));
+      document.documentElement.style.setProperty('--cloud-opacity-low', (0.08 + cloudAmount * 0.20).toFixed(3));
+      lastAtmosphereUpdate = now;
+    }
     const solar = solarConditions(new Date());
     const phase = solar.night > 0.8 ? 'night' : solar.dawn > 0.35 ? 'dawn' : solar.dusk > 0.35 ? 'dusk' : 'day';
     if (phase !== lastSolarPhase) {
       document.documentElement.dataset.solarPhase = phase;
       lastSolarPhase = phase;
     }
+    context.clearRect(0, 0, width, height);
     // The weather layer adds a single low-cost atmospheric tint, not a full-screen simulation.
     if (solar.night > 0.55) {
       context.fillStyle = `rgba(10,24,48,${0.018 * solar.night})`;
@@ -200,8 +210,27 @@ export function initWeather() {
       context.fillStyle = `rgba(255,158,105,${0.018 * Math.max(solar.dawn, solar.dusk)})`;
       context.fillRect(0, 0, width, height);
     }
-    context.clearRect(0, 0, width, height);
     drawSun(solar);
+    if (solar.night > 0.35) {
+      const nightAlpha = solar.night * 0.34;
+      const moonX = width * 0.78;
+      const moonY = height * 0.19;
+      const moonGlow = context.createRadialGradient(moonX, moonY, 2, moonX, moonY, 82);
+      moonGlow.addColorStop(0, `rgba(183,211,245,${0.09 * nightAlpha})`);
+      moonGlow.addColorStop(1, 'rgba(183,211,245,0)');
+      context.fillStyle = moonGlow;
+      context.fillRect(moonX - 82, moonY - 82, 164, 164);
+      context.beginPath();
+      context.arc(moonX, moonY, 7, 0, Math.PI * 2);
+      context.fillStyle = `rgba(218,232,255,${0.42 * nightAlpha})`;
+      context.fill();
+      for (let i = 0; i < 22; i++) {
+        const sx = ((i * 137.5 + 41) % 997) / 997 * width;
+        const sy = ((i * 83.7 + 17) % 503) / 503 * height * 0.62;
+        context.fillStyle = `rgba(220,235,255,${(0.12 + (i % 4) * 0.035) * nightAlpha})`;
+        context.fillRect(sx, sy, 1.2, 1.2);
+      }
+    }
 
     if (hazeStrength > 0.02) {
       context.fillStyle = `rgba(157,184,207,${hazeStrength * (0.6 + 0.4 * Math.sin(seconds * 0.018))})`;
