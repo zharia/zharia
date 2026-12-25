@@ -69,6 +69,30 @@ function makeFeather(length: number, width: number, material: THREE.Material) {
 }
 
 /** Build the complete feather fan as one geometry, not 34 draw calls per bird. */
+function mergeStaticMeshes(parts: THREE.Mesh[]) {
+  const positions: number[] = [];
+  const indices: number[] = [];
+  for (const part of parts) {
+    part.updateMatrix();
+    const geometry = part.geometry;
+    geometry.applyMatrix4(part.matrix);
+    const attribute = geometry.getAttribute('position') as THREE.BufferAttribute;
+    const offset = positions.length / 3;
+    for (let i = 0; i < attribute.count * 3; i++) positions.push(attribute.array[i] as number);
+    const index = geometry.getIndex();
+    if (index) {
+      for (let i = 0; i < index.count; i++) indices.push(offset + index.array[i]);
+    } else {
+      for (let i = 0; i < attribute.count; i++) indices.push(offset + i);
+    }
+    geometry.dispose();
+  }
+  const merged = new THREE.BufferGeometry();
+  merged.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  merged.setIndex(indices);
+  return merged;
+}
+
 function makeFeatherFan(side: 1 | -1, material: THREE.Material) {
   const positions: number[] = [];
   const indices: number[] = [];
@@ -147,18 +171,30 @@ function makeWing(side: 1 | -1, material: THREE.Material): WingSurface {
   }
 
   const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3).setUsage(THREE.DynamicDrawUsage));
-  geometry.setIndex(indices);
+  const featherFan = makeFeatherFan(side, material);
+  const fanPositions = featherFan.geometry.getAttribute('position') as THREE.BufferAttribute;
+  const fanIndices = featherFan.geometry.getIndex();
+  const combinedPositions = new Float32Array(positions.length + fanPositions.array.length);
+  combinedPositions.set(positions);
+  combinedPositions.set(fanPositions.array as Float32Array, positions.length);
+  const combinedIndices = indices.slice();
+  const vertexOffset = positions.length / 3;
+  if (fanIndices) {
+    for (let i = 0; i < fanIndices.count; i++) combinedIndices.push(vertexOffset + fanIndices.array[i]);
+  }
+  geometry.setAttribute('position', new THREE.BufferAttribute(combinedPositions, 3).setUsage(THREE.DynamicDrawUsage));
+  geometry.setIndex(combinedIndices);
+  featherFan.geometry.dispose();
+
   const surface = new THREE.Mesh(geometry, material);
   surface.castShadow = false;
   surface.frustumCulled = false;
 
+  // The deforming membrane and static feathers share one GPU draw call.
   const mesh = new THREE.Group();
   mesh.add(surface);
 
-  mesh.add(makeFeatherFan(side, material));
-
-  return { mesh, surface, positions, flex, previousFlex, flexVelocity, spanSegments, chordSegments, side };
+  return { mesh, surface, positions: combinedPositions, flex, previousFlex, flexVelocity, spanSegments, chordSegments, side };
 }
 
 function deformWing(
@@ -230,23 +266,21 @@ function createBird(index: number, x: number, y: number): Bird {
   const body = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 8), bodyMaterial);
   body.scale.set(10.5, 2.15, 1.5);
   body.position.x = 1;
-  root.add(body);
 
   const breast = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 7), bodyMaterial);
   breast.scale.set(5.2, 2.2, 1.25);
   breast.position.set(5.2, 0, 0.25);
-  root.add(breast);
 
   const head = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 7), bodyMaterial);
   head.scale.set(2.5, 2.35, 1.3);
   head.position.set(10.3, 0.25, 0.2);
-  root.add(head);
 
   const bill = new THREE.Mesh(new THREE.ConeGeometry(1.05, 5.2, 5), bodyMaterial);
   bill.rotation.z = -Math.PI / 2;
   bill.scale.set(0.55, 1, 0.55);
   bill.position.set(14, 0.1, 0.1);
-  root.add(bill);
+
+  root.add(new THREE.Mesh(mergeStaticMeshes([body, breast, head, bill]), bodyMaterial));
 
   const tailShape = new THREE.Shape();
   tailShape.moveTo(-7, -1);
