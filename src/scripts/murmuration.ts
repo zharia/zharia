@@ -436,23 +436,24 @@ export function initMurmuration(canvas: HTMLCanvasElement) {
         const other = flock[j];
         const ox = other.x - bird.x;
         const oy = other.y - bird.y;
-        const d = Math.hypot(ox, oy);
-        if (d <= 0 || d >= 190 || d >= nearestD[6]) continue;
+        const distanceSquared = ox * ox + oy * oy;
+        if (distanceSquared <= 0 || distanceSquared >= 36100 || distanceSquared >= nearestD[6]) continue;
         let slot = 6;
-        while (slot > 0 && d < nearestD[slot - 1]) {
+        while (slot > 0 && distanceSquared < nearestD[slot - 1]) {
           nearestD[slot] = nearestD[slot - 1];
           nearest[slot] = nearest[slot - 1];
           slot--;
         }
-        nearestD[slot] = d;
+        nearestD[slot] = distanceSquared;
         nearest[slot] = other;
       }
       // The seven nearest neighbours are selected in-place; no temporary
       // candidate objects, comparator, sort or slice are created per frame.
       for (let slot = 0; slot < 7; slot++) {
         const other = nearest[slot];
-        const d = nearestD[slot];
-        if (!other || !Number.isFinite(d)) continue;
+        const distanceSquared = nearestD[slot];
+        if (!other || !Number.isFinite(distanceSquared)) continue;
+        const d = Math.sqrt(distanceSquared);
         const ox = other.x - bird.x;
         const oy = other.y - bird.y;
         if (d < 48) {
