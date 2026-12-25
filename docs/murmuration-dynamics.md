@@ -68,3 +68,12 @@ The resulting bird scene has four mesh draw calls per bird (body, tail and two w
 - The weather canvas no longer redraws haze gradients every frame. The existing CSS cloudscape supplies the atmospheric layer.
 
 These are structural performance improvements, not a claim of a measured frame-rate result on every device. The repository's deployment build verifies compilation; actual frame-time profiling still requires a browser on representative hardware.
+
+
+### Simulation housekeeping
+
+- The six background wavelet packets now have their moving centres, orientations, wave vectors and phase offsets prepared once per simulation frame, rather than recalculated for every bird sample.
+- Expired transient disturbances are compacted in place; the flow simulation no longer allocates a replacement array on each frame.
+- Shared prevailing-wind direction trigonometry is cached for the current frame.
+- The WebGL backing resolution is capped at 2560 pixels on its longest edge as well as by device pixel ratio, avoiding an unnecessarily large full-screen transparent render target on 4K displays.
+- Shared GPU geometries and materials are disposed once, even though they are referenced by multiple bird meshes.
