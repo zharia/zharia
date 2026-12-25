@@ -37,7 +37,8 @@ function solarConditions(now: Date) {
 export function initWeather() {
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   // Pseudo-elements cannot be selected; randomise their CSS animation phase and density.
-  document.documentElement.style.setProperty('--cloud-load', randomBetween(0.82, 1.18).toFixed(3));
+  const cloudLoad = randomBetween(0.82, 1.18);
+  document.documentElement.style.setProperty('--cloud-load', cloudLoad.toFixed(3));
   document.documentElement.style.setProperty('--cloud-phase-high', `${-Math.round(Math.random() * 100000)}ms`);
   document.documentElement.style.setProperty('--cloud-phase-low', `${-Math.round(Math.random() * 100000)}ms`);
   document.documentElement.style.setProperty('--cloud-speed-high', `${Math.round(randomBetween(68, 118))}s`);
@@ -191,8 +192,8 @@ export function initWeather() {
     cloudAmount = lerp(cloudAmount, cloudTarget, 1 - Math.exp(-dt * 0.08));
     hazeStrength = lerp(hazeStrength, hazeTarget, 1 - Math.exp(-dt * 0.08));
     if (now - lastAtmosphereUpdate > 1800) {
-      document.documentElement.style.setProperty('--cloud-opacity-high', (0.10 + cloudAmount * 0.27).toFixed(3));
-      document.documentElement.style.setProperty('--cloud-opacity-low', (0.08 + cloudAmount * 0.20).toFixed(3));
+      document.documentElement.style.setProperty('--cloud-opacity-high', ((0.10 + cloudAmount * 0.27) * cloudLoad).toFixed(3));
+      document.documentElement.style.setProperty('--cloud-opacity-low', ((0.08 + cloudAmount * 0.20) * cloudLoad).toFixed(3));
       lastAtmosphereUpdate = now;
     }
     const solar = solarConditions(new Date());
