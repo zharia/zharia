@@ -252,7 +252,8 @@ export function initWeather() {
     if (disposed || !visible) return;
     const fpsLimit = reducedMotion ? 2 : 30;
     if (now-lastFrame < 1000/fpsLimit-1) { frame=requestAnimationFrame(draw); return; }
-    const dt=Math.min((now-(previous||now))/1000,.05);
+    const rawDt=(now-(previous||now))/1000;
+    const dt=reducedMotion ? Math.min(rawDt,1) : Math.min(rawDt,.05);
     previous=now; lastFrame=now; elapsed+=dt;
     stateTime-=dt;
     if (stateTime<=0) {
@@ -278,6 +279,14 @@ export function initWeather() {
     root.style.setProperty('--cloud-opacity-low',String((.06+cloud*.36)*cloudLoad));
 
     ctx.clearRect(0,0,width,height);
+    if (!reducedMotion) {
+      for (const c of clouds) {
+        c.x += c.speed * dt;
+        const span = 520 * c.scale;
+        if (c.speed > 0 && c.x > width + 20) c.x = -span - 20;
+        else if (c.speed < 0 && c.x < -span - 20) c.x = width + 20;
+      }
+    }
     drawSky(solar);
     if (haze>.04) {
       const mist=ctx.createLinearGradient(0,height*.42,0,height);
