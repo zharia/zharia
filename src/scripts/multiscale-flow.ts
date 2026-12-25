@@ -10,8 +10,6 @@ type WaveletAnchor = {
   orbitY: number;
   orbitRate: number;
   orientation: number;
-  directionX: number;
-  directionY: number;
 };
 
 type Disturbance = {
@@ -24,6 +22,8 @@ type Disturbance = {
   scale: number;
   strength: number;
   orientation: number;
+  directionX: number;
+  directionY: number;
 };
 
 type PreparedWavelet = {
