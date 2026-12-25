@@ -1,16 +1,24 @@
 type WeatherVector = { x: number; y: number };
 
 const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value));
+let cachedWindSecond = Number.NaN;
+let cachedDirectionX = 1;
+let cachedDirectionY = 0;
 
 // Deterministic, low-frequency wind shared by the flock and ambient rain.
 export function sampleWeatherWind(x: number, y: number, seconds: number): WeatherVector {
-  const direction = 0.16 + Math.sin(seconds * 0.021) * 0.19;
+  if (seconds !== cachedWindSecond) {
+    const direction = 0.16 + Math.sin(seconds * 0.021) * 0.19;
+    cachedDirectionX = Math.cos(direction);
+    cachedDirectionY = Math.sin(direction);
+    cachedWindSecond = seconds;
+  }
   const broadGust = 0.34 + 0.22 * Math.sin(seconds * 0.047 + x * 0.0011 + y * 0.0005);
   const localGust = 0.12 * Math.sin(seconds * 0.13 + x * 0.004 - y * 0.0022);
   const strength = broadGust + localGust;
   return {
-    x: Math.cos(direction) * strength,
-    y: Math.sin(direction) * strength + 0.035 * Math.sin(seconds * 0.08 + x * 0.002),
+    x: cachedDirectionX * strength,
+    y: cachedDirectionY * strength + 0.035 * Math.sin(seconds * 0.08 + x * 0.002),
   };
 }
 
