@@ -218,6 +218,7 @@ function deformWing(
   previousFlex.set(flex);
   const stiffness = 48;
   const damping = 12.5;
+  const phaseSin = Math.sin(phase);
 
   // Each span station is a damped spring. The tip follows the shoulder stroke
   // with increasing phase lag and elastic deflection under load.
@@ -225,7 +226,7 @@ function deformWing(
     const u = WING_SPAN_U[span];
     const target = u * u * (
       Math.sin(phase - u * 0.72) * (0.16 + speedFactor * 0.035)
-      - Math.sin(phase) * 0.08
+      + phaseSin * -0.08
       + bank * 0.08
     );
     const left = previousFlex[Math.max(0, span - 1)];
@@ -597,13 +598,17 @@ export function initMurmuration(canvas: HTMLCanvasElement) {
     window.removeEventListener('pointermove', onPointerMove);
     window.removeEventListener('blur', onPointerLeave);
     document.removeEventListener('visibilitychange', onVisibility);
+    const geometries = new Set<THREE.BufferGeometry>();
+    const materials = new Set<THREE.Material>();
     scene.traverse((object) => {
       if (object instanceof THREE.Mesh) {
-        object.geometry.dispose();
-        const materials = Array.isArray(object.material) ? object.material : [object.material];
-        materials.forEach((material) => material.dispose());
+        geometries.add(object.geometry);
+        const attached = Array.isArray(object.material) ? object.material : [object.material];
+        attached.forEach((material) => materials.add(material));
       }
     });
+    geometries.forEach((geometry) => geometry.dispose());
+    materials.forEach((material) => material.dispose());
     renderer.dispose();
   };
 }
