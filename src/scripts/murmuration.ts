@@ -235,7 +235,7 @@ function deformWing(
   }
 
   for (let span = 0; span <= spanSegments; span++) {
-    const u = span / spanSegments;
+    const u = WING_SPAN_U[span];
     const leading = 4 - 8 * u - 5 * u * u;
     const trailing = leading - 20 * (u <= 0.5 ? 1 : 4 * u * (1 - u));
     for (let chord = 0; chord <= chordSegments; chord++) {
@@ -247,7 +247,7 @@ function deformWing(
       // the arm rather than behaving as a rigid paddle.
       positions[index] -= upstrokeFold * 4.2 * u * u;
       positions[index + 1] = side * 36 * u * (1 - upstrokeFold * 0.19 * u * u);
-      positions[index + 2] = camber + flex[span] * 1.2 + upstrokeFold * Math.sin(u * Math.PI) * 1.35;
+      positions[index + 2] = camber + flex[span] * 1.2 + upstrokeFold * WING_SPAN_SIN[span] * 1.35;
     }
   }
 
