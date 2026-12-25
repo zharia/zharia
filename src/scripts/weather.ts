@@ -32,7 +32,7 @@ export function initWeather() {
 
   let width = window.innerWidth;
   let height = window.innerHeight;
-  let pixelRatio = Math.min(window.devicePixelRatio || 1, 1.25);
+  let pixelRatio = 1;
   let drops: RainDrop[] = [];
   let frame = 0;
   let previousTime = 0;
@@ -50,7 +50,7 @@ export function initWeather() {
   const resize = () => {
     width = window.innerWidth;
     height = window.innerHeight;
-    pixelRatio = Math.min(window.devicePixelRatio || 1, 1.25);
+    pixelRatio = 1;
     canvas.width = Math.round(width * pixelRatio);
     canvas.height = Math.round(height * pixelRatio);
     canvas.style.width = width + 'px';
