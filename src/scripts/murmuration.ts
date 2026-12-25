@@ -68,6 +68,48 @@ function makeFeather(length: number, width: number, material: THREE.Material) {
   return new THREE.Mesh(new THREE.ShapeGeometry(shape, 8), material);
 }
 
+/** Build the complete feather fan as one geometry, not 34 draw calls per bird. */
+function makeFeatherFan(side: 1 | -1, material: THREE.Material) {
+  const positions: number[] = [];
+  const indices: number[] = [];
+
+  const append = (length: number, width: number, x: number, y: number, angle: number) => {
+    const feather = makeFeather(length, width, material);
+    feather.position.set(x, y, 0);
+    feather.rotation.z = side === 1 ? angle : Math.PI - angle;
+    feather.updateMatrix();
+    const geometry = feather.geometry;
+    geometry.applyMatrix4(feather.matrix);
+    const attribute = geometry.getAttribute('position') as THREE.BufferAttribute;
+    const offset = positions.length / 3;
+    for (let i = 0; i < attribute.count * 3; i++) positions.push(attribute.array[i] as number);
+    const index = geometry.getIndex();
+    if (index) {
+      for (let i = 0; i < index.count; i++) indices.push(offset + index.array[i]);
+    } else {
+      for (let i = 0; i < attribute.count; i++) indices.push(offset + i);
+    }
+    geometry.dispose();
+  };
+
+  // Secondaries overlap along the trailing edge of the ulna.
+  for (let i = 0; i < 8; i++) {
+    const u = 0.12 + i * 0.062;
+    append(8.5 - i * 0.22, 3.0, (4 - 8 * u - 5 * u * u) - 9.5, side * 36 * u, 0.92 + i * 0.025);
+  }
+  // Primaries fan from the hand, with staggered tips.
+  for (let i = 0; i < 9; i++) {
+    const t = i / 8;
+    const u = 0.57 + t * 0.31;
+    append(13.5 - t * 2.1, 3.25 - t * 0.55, (4 - 8 * u - 5 * u * u) - 3.2, side * 36 * u, 0.12 + t * 0.62);
+  }
+
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setIndex(indices);
+  return new THREE.Mesh(geometry, material);
+}
+
 function makeWing(side: 1 | -1, material: THREE.Material): WingSurface {
   // Oehme–Kitzler avian chord distribution: near-constant inner wing,
   // tapering smoothly through the hand to the primary-feather tips.
@@ -107,7 +149,6 @@ function makeWing(side: 1 | -1, material: THREE.Material): WingSurface {
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3).setUsage(THREE.DynamicDrawUsage));
   geometry.setIndex(indices);
-  geometry.computeVertexNormals();
   const surface = new THREE.Mesh(geometry, material);
   surface.castShadow = false;
   surface.frustumCulled = false;
@@ -115,27 +156,7 @@ function makeWing(side: 1 | -1, material: THREE.Material): WingSurface {
   const mesh = new THREE.Group();
   mesh.add(surface);
 
-  // Secondary feathers overlap along the trailing edge of the ulna.
-  for (let i = 0; i < 8; i++) {
-    const u = 0.12 + i * 0.062;
-    const feather = makeFeather(8.5 - i * 0.22, 3.0, material);
-    feather.position.set(leadingEdge(u) - 9.5, side * 36 * u, 0.12);
-    const featherAngle = 0.92 + i * 0.025;
-    feather.rotation.z = side === 1 ? featherAngle : Math.PI - featherAngle;
-    mesh.add(feather);
-  }
-
-  // Primaries fan from the hand; their staggered tips create the characteristic
-  // fingered outer edge instead of a blunt triangular or scalloped membrane.
-  for (let i = 0; i < 9; i++) {
-    const t = i / 8;
-    const u = 0.57 + t * 0.31;
-    const feather = makeFeather(13.5 - t * 2.1, 3.25 - t * 0.55, material);
-    feather.position.set(leadingEdge(u) - 3.2, side * 36 * u, 0.2);
-    const featherAngle = 0.12 + t * 0.62;
-    feather.rotation.z = side === 1 ? featherAngle : Math.PI - featherAngle;
-    mesh.add(feather);
-  }
+  mesh.add(makeFeatherFan(side, material));
 
   return { mesh, surface, positions, flex, previousFlex, flexVelocity, spanSegments, chordSegments, side };
 }
@@ -189,7 +210,6 @@ function deformWing(
 
   const attribute = wing.surface.geometry.getAttribute('position') as THREE.BufferAttribute;
   attribute.needsUpdate = true;
-  wing.surface.geometry.computeVertexNormals();
 }
 
 function createBird(index: number, x: number, y: number): Bird {
@@ -274,7 +294,7 @@ export function initMurmuration(canvas: HTMLCanvasElement) {
   let renderer: THREE.WebGLRenderer;
   try {
     renderer = new THREE.WebGLRenderer({
-      canvas, alpha: true, antialias: true, powerPreference: 'low-power',
+      canvas, alpha: true, antialias: false, powerPreference: 'low-power',
       premultipliedAlpha: true,
     });
   } catch {
@@ -295,9 +315,13 @@ export function initMurmuration(canvas: HTMLCanvasElement) {
   const pointer = { x: window.innerWidth * 0.72, y: window.innerHeight * 0.34, active: false, lastMove: 0 };
   const shepherd = { x: pointer.x, y: pointer.y, vx: 0, vy: 0 };
   const flowField = new MultiscaleFlowField();
+  // Reused nearest-neighbour scratch space avoids per-bird arrays, sorting and slicing.
+  const nearestBirds = Array.from({ length: flock.length }, () => new Array<Bird | undefined>(7));
+  const nearestDistances = Array.from({ length: flock.length }, () => new Float32Array(7));
   let width = window.innerWidth;
   let height = window.innerHeight;
   let previousTime = 0;
+  let lastRenderTime = 0;
   let animationFrame = 0;
   let visible = !document.hidden;
   let disposed = false;
@@ -305,7 +329,7 @@ export function initMurmuration(canvas: HTMLCanvasElement) {
   const resize = () => {
     width = window.innerWidth;
     height = window.innerHeight;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
     renderer.setSize(width, height, false);
     camera.left = -width / 2;
     camera.right = width / 2;
@@ -328,6 +352,7 @@ export function initMurmuration(canvas: HTMLCanvasElement) {
     visible = !document.hidden;
     if (visible && !animationFrame && !disposed) {
       previousTime = 0;
+      lastRenderTime = 0;
       animationFrame = requestAnimationFrame(draw);
     }
   };
@@ -335,8 +360,14 @@ export function initMurmuration(canvas: HTMLCanvasElement) {
   const draw = (now: number) => {
     animationFrame = 0;
     if (disposed || !visible) return;
+    // Cap the scene at 60 rendered frames per second even on 120/144 Hz panels.
+    if (now - lastRenderTime < 1000 / 60 - 0.5) {
+      animationFrame = requestAnimationFrame(draw);
+      return;
+    }
     const dt = Math.min((now - (previousTime || now)) / 1000, 0.032);
     previousTime = now;
+    lastRenderTime = now;
     const step = dt * 60;
     flowField.advance(dt);
     const idle = now - pointer.lastMove > 1800;
@@ -355,19 +386,32 @@ export function initMurmuration(canvas: HTMLCanvasElement) {
     flock.forEach((bird, index) => {
       let sx = 0, sy = 0, ax = 0, ay = 0, nx = 0, ny = 0;
       let neighbours = 0, alignmentCount = 0;
-      const neighbourDistances: { bird: Bird; distance: number }[] = [];
+      const nearest = nearestBirds[index];
+      const nearestD = nearestDistances[index];
+      nearestD.fill(Infinity);
+      nearest.fill(undefined);
       for (let j = 0; j < flock.length; j++) {
         if (j === index) continue;
         const other = flock[j];
         const ox = other.x - bird.x;
         const oy = other.y - bird.y;
         const d = Math.hypot(ox, oy);
-        if (d > 0 && d < 190) neighbourDistances.push({ bird: other, distance: d });
+        if (d <= 0 || d >= 190 || d >= nearestD[6]) continue;
+        let slot = 6;
+        while (slot > 0 && d < nearestD[slot - 1]) {
+          nearestD[slot] = nearestD[slot - 1];
+          nearest[slot] = nearest[slot - 1];
+          slot--;
+        }
+        nearestD[slot] = d;
+        nearest[slot] = other;
       }
-      neighbourDistances.sort((a, b) => a.distance - b.distance);
-      // Real flocks are locally coupled, not globally synchronised. Cap the
-      // interaction set so distant birds cannot impose a common formation.
-      for (const { bird: other, distance: d } of neighbourDistances.slice(0, 7)) {
+      // The seven nearest neighbours are selected in-place; no temporary
+      // candidate objects, comparator, sort or slice are created per frame.
+      for (let slot = 0; slot < 7; slot++) {
+        const other = nearest[slot];
+        const d = nearestD[slot];
+        if (!other || !Number.isFinite(d)) continue;
         const ox = other.x - bird.x;
         const oy = other.y - bird.y;
         if (d < 48) {
@@ -480,12 +524,11 @@ export function initMurmuration(canvas: HTMLCanvasElement) {
     });
 
     const opacity = pointer.active && !idle ? 0.86 : 0.62;
-    renderer.setClearColor(0x000000, 0);
     renderer.render(scene, camera);
-    canvas.style.opacity = String(opacity);
     animationFrame = requestAnimationFrame(draw);
   };
 
+  renderer.setClearColor(0x000000, 0);
   resize();
   window.addEventListener('resize', resize, { passive: true });
   window.addEventListener('pointermove', onPointerMove, { passive: true });
