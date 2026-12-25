@@ -832,11 +832,13 @@ h1, h2, h3, p { margin-top: 0; }
 /* ---------- slow atmospheric cloudscape ---------- */
 /* The cloud banks are part of the page background: no hit-testing, no
    extra runtime, and no competition with the foreground murmuration. */
+/* Keep page content above the atmospheric layer while the birds remain above both. */
+main,.site-footer,.murm-footer { position:relative;z-index:1; }
 body::before,
 body::after {
   content:"";
   position:fixed;
-  z-index:-1;
+  z-index:0;
   left:-30vw;
   width:160vw;
   height:108vh;
