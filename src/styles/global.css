@@ -829,63 +829,68 @@ h1, h2, h3, p { margin-top: 0; }
 }
 
 
-/* ---------- slow atmospheric cloudscape ---------- */
-/* The cloud banks are part of the page background: no hit-testing, no
-   extra runtime, and no competition with the foreground murmuration. */
-/* The atmosphere overlays opaque section panels, while the birds and controls remain above it. */
+/* ---------- visible atmospheric cloudscape ---------- */
+/* Deliberately legible cloud banks, not a barely perceptible colour wash.
+   These sit above section backgrounds and below the bird layer. */
 body::before,
 body::after {
   content:"";
   position:fixed;
+  display:block;
   z-index:2;
-  left:-30vw;
-  width:160vw;
-  height:108vh;
   pointer-events:none;
+  left:-18vw;
+  width:136vw;
+  height:34vh;
+  min-height:210px;
   background-repeat:no-repeat;
   mix-blend-mode:screen;
   will-change:transform;
 }
 body::before {
-  top:-34vh;
-  opacity:.31;
-  filter:blur(25px) saturate(.82);
+  top:7vh;
+  opacity:.34;
+  filter:blur(17px) saturate(.95);
   background-image:
-    radial-gradient(ellipse 12% 12% at 13% 54%,rgba(151,190,224,.48) 0%,rgba(115,158,198,.22) 46%,transparent 78%),
-    radial-gradient(ellipse 18% 17% at 22% 50%,rgba(153,190,220,.38) 0%,rgba(105,149,190,.18) 49%,transparent 80%),
-    radial-gradient(ellipse 13% 13% at 34% 56%,rgba(170,202,228,.32) 0%,rgba(109,151,189,.16) 48%,transparent 79%),
-    radial-gradient(ellipse 20% 16% at 58% 43%,rgba(123,166,207,.32) 0%,rgba(90,133,174,.15) 50%,transparent 82%),
-    radial-gradient(ellipse 14% 13% at 70% 48%,rgba(164,195,223,.34) 0%,rgba(107,151,190,.16) 48%,transparent 80%),
-    radial-gradient(ellipse 21% 17% at 86% 55%,rgba(123,164,203,.28) 0%,rgba(91,132,171,.13) 51%,transparent 82%);
-  animation:cloud-drift-high 155s ease-in-out infinite alternate;
+    radial-gradient(ellipse 10% 37% at 9% 63%,rgba(194,218,239,.76) 0%,rgba(137,174,207,.42) 48%,transparent 78%),
+    radial-gradient(ellipse 13% 52% at 17% 48%,rgba(188,215,239,.78) 0%,rgba(128,168,204,.42) 52%,transparent 80%),
+    radial-gradient(ellipse 11% 40% at 27% 61%,rgba(194,220,240,.72) 0%,rgba(130,170,207,.38) 50%,transparent 79%),
+    radial-gradient(ellipse 15% 54% at 43% 48%,rgba(179,209,235,.72) 0%,rgba(119,161,199,.39) 51%,transparent 81%),
+    radial-gradient(ellipse 11% 38% at 55% 63%,rgba(194,219,239,.72) 0%,rgba(129,169,204,.38) 50%,transparent 79%),
+    radial-gradient(ellipse 14% 51% at 72% 48%,rgba(181,211,237,.72) 0%,rgba(121,163,201,.38) 51%,transparent 81%),
+    radial-gradient(ellipse 11% 39% at 84% 62%,rgba(194,220,240,.70) 0%,rgba(128,169,205,.37) 50%,transparent 80%),
+    radial-gradient(ellipse 18% 30% at 46% 78%,rgba(126,166,202,.40) 0%,transparent 80%);
+  animation:cloud-drift-high 92s ease-in-out infinite alternate;
 }
 body::after {
-  top:24vh;
-  left:-25vw;
-  opacity:.21;
-  filter:blur(34px) saturate(.78);
+  top:48vh;
+  left:-24vw;
+  opacity:.25;
+  filter:blur(22px) saturate(.88);
   background-image:
-    radial-gradient(ellipse 20% 17% at 10% 43%,rgba(110,154,194,.34) 0%,rgba(88,131,171,.14) 50%,transparent 82%),
-    radial-gradient(ellipse 14% 14% at 26% 49%,rgba(169,201,228,.30) 0%,rgba(104,147,187,.14) 48%,transparent 80%),
-    radial-gradient(ellipse 23% 18% at 45% 54%,rgba(114,157,197,.30) 0%,rgba(83,127,168,.13) 50%,transparent 82%),
-    radial-gradient(ellipse 15% 13% at 63% 44%,rgba(172,203,229,.27) 0%,rgba(110,153,192,.12) 49%,transparent 80%),
-    radial-gradient(ellipse 22% 17% at 82% 52%,rgba(112,155,195,.27) 0%,rgba(83,126,166,.12) 51%,transparent 83%),
-    radial-gradient(ellipse 13% 13% at 95% 46%,rgba(158,191,219,.25) 0%,rgba(99,142,182,.11) 48%,transparent 80%);
-  animation:cloud-drift-low 205s ease-in-out infinite alternate;
+    radial-gradient(ellipse 12% 40% at 5% 60%,rgba(169,200,228,.66) 0%,rgba(111,153,192,.34) 50%,transparent 80%),
+    radial-gradient(ellipse 16% 55% at 17% 45%,rgba(177,207,233,.70) 0%,rgba(116,158,197,.36) 51%,transparent 82%),
+    radial-gradient(ellipse 12% 39% at 31% 62%,rgba(174,204,231,.65) 0%,rgba(112,155,194,.33) 50%,transparent 80%),
+    radial-gradient(ellipse 17% 56% at 49% 45%,rgba(176,207,234,.68) 0%,rgba(115,158,198,.35) 52%,transparent 82%),
+    radial-gradient(ellipse 12% 40% at 63% 62%,rgba(174,204,231,.65) 0%,rgba(112,155,194,.33) 50%,transparent 80%),
+    radial-gradient(ellipse 16% 54% at 80% 45%,rgba(175,206,233,.66) 0%,rgba(113,156,195,.34) 51%,transparent 82%),
+    radial-gradient(ellipse 12% 39% at 94% 62%,rgba(171,202,229,.62) 0%,rgba(109,152,191,.31) 50%,transparent 80%),
+    radial-gradient(ellipse 20% 28% at 56% 79%,rgba(111,153,191,.35) 0%,transparent 82%);
+  animation:cloud-drift-low 128s ease-in-out infinite alternate;
 }
 @keyframes cloud-drift-high {
-  0% { transform:translate3d(-3.5vw,0,0) scale(1); }
-  50% { transform:translate3d(2vw,1.8vh,0) scale(1.025); }
-  100% { transform:translate3d(7vw,-.8vh,0) scale(1.01); }
+  0% { transform:translate3d(-5vw,0,0) scale(1); }
+  50% { transform:translate3d(1vw,1.2vh,0) scale(1.025); }
+  100% { transform:translate3d(7vw,-.7vh,0) scale(1.01); }
 }
 @keyframes cloud-drift-low {
-  0% { transform:translate3d(4vw,1vh,0) scale(1.02); }
-  50% { transform:translate3d(-1.5vw,-1.5vh,0) scale(1); }
-  100% { transform:translate3d(-7vw,.8vh,0) scale(1.035); }
+  0% { transform:translate3d(5vw,.8vh,0) scale(1.015); }
+  50% { transform:translate3d(-1vw,-1vh,0) scale(1); }
+  100% { transform:translate3d(-8vw,.5vh,0) scale(1.03); }
 }
 @media (max-width:700px) {
-  body::before { opacity:.23;filter:blur(22px) saturate(.76); }
-  body::after { opacity:.15;filter:blur(30px) saturate(.72); }
+  body::before { opacity:.30;filter:blur(14px) saturate(.9); }
+  body::after { opacity:.22;filter:blur(19px) saturate(.84); }
 }
 @media (prefers-reduced-motion:reduce) {
   body::before,body::after { animation:none;transform:none; }
