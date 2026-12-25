@@ -384,7 +384,8 @@ export function initMurmuration(canvas: HTMLCanvasElement) {
   const resize = () => {
     width = window.innerWidth;
     height = window.innerHeight;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
+    const renderScale = Math.min(window.devicePixelRatio || 1, 1.25, 2560 / Math.max(width, height));
+    renderer.setPixelRatio(renderScale);
     renderer.setSize(width, height, false);
     camera.left = -width / 2;
     camera.right = width / 2;
