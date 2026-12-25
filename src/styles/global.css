@@ -849,7 +849,7 @@ body::after {
 }
 body::before {
   top:7vh;
-  opacity:calc(var(--cloud-opacity-high,.34) * var(--cloud-load,1));
+  opacity:var(--cloud-opacity-high,.34);
   filter:blur(17px) saturate(.95);
   background-image:
     radial-gradient(ellipse 10% 37% at 9% 63%,rgba(194,218,239,.76) 0%,rgba(137,174,207,.42) 48%,transparent 78%),
@@ -866,7 +866,7 @@ body::before {
 body::after {
   top:48vh;
   left:-24vw;
-  opacity:calc(var(--cloud-opacity-low,.25) * var(--cloud-load,1));
+  opacity:var(--cloud-opacity-low,.25);
   filter:blur(22px) saturate(.88);
   background-image:
     radial-gradient(ellipse 12% 40% at 5% 60%,rgba(169,200,228,.66) 0%,rgba(111,153,192,.34) 50%,transparent 80%),
@@ -895,8 +895,8 @@ body::after {
   100% { transform:translate3d(16vw,.7vh,0) scale(1.015); }
 }
 @media (max-width:700px) {
-  body::before { opacity:calc(var(--cloud-opacity-high,.30) * var(--cloud-load,1));filter:blur(14px) saturate(.9); }
-  body::after { opacity:calc(var(--cloud-opacity-low,.22) * var(--cloud-load,1));filter:blur(19px) saturate(.84); }
+  body::before { opacity:var(--cloud-opacity-high,.30);filter:blur(14px) saturate(.9); }
+  body::after { opacity:var(--cloud-opacity-low,.22);filter:blur(19px) saturate(.84); }
 }
 @media (prefers-reduced-motion:reduce) {
   body::before,body::after { animation:none;transform:none; }
