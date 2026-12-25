@@ -904,7 +904,7 @@ body::after {
 /* ---------- ambient weather veil ---------- */
 .weather-field {
   position:fixed;
-  z-index:2.5;
+  z-index:2;
   inset:0;
   display:block;
   width:100%;
