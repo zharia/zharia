@@ -25,6 +25,7 @@ type WingSurface = {
   mesh: THREE.Group;
   surface: THREE.Mesh;
   positions: Float32Array;
+  attribute: THREE.BufferAttribute;
   flex: Float32Array;
   previousFlex: Float32Array;
   flexVelocity: Float32Array;
@@ -201,7 +202,8 @@ function makeWing(side: 1 | -1, material: THREE.Material): WingSurface {
   const mesh = new THREE.Group();
   mesh.add(surface);
 
-  return { mesh, surface, positions: combinedPositions, flex, previousFlex, flexVelocity, spanSegments, chordSegments, side };
+  const attribute = geometry.getAttribute('position') as THREE.BufferAttribute;
+  return { mesh, surface, positions: combinedPositions, attribute, flex, previousFlex, flexVelocity, spanSegments, chordSegments, side };
 }
 
 function deformWing(
@@ -212,7 +214,7 @@ function deformWing(
   bank: number,
   upstrokeFold: number,
 ) {
-  const { positions, flex, previousFlex, flexVelocity, spanSegments, chordSegments, side } = wing;
+  const { positions, attribute, flex, previousFlex, flexVelocity, spanSegments, chordSegments, side } = wing;
   previousFlex.set(flex);
   const stiffness = 48;
   const damping = 12.5;
@@ -251,13 +253,21 @@ function deformWing(
     }
   }
 
-  const attribute = wing.surface.geometry.getAttribute('position') as THREE.BufferAttribute;
+  attribute.clearUpdateRanges();
+  attribute.addUpdateRange(0, (spanSegments + 1) * (chordSegments + 1) * 3);
   attribute.needsUpdate = true;
 }
 
-function createBird(index: number, x: number, y: number): Bird {
-  const root = new THREE.Group();
-  const feather = new THREE.MeshBasicMaterial({
+type BirdAssets = {
+  featherMaterial: THREE.MeshBasicMaterial;
+  bodyMaterial: THREE.MeshBasicMaterial;
+  darkMaterial: THREE.MeshBasicMaterial;
+  bodyGeometry: THREE.BufferGeometry;
+  tailGeometry: THREE.BufferGeometry;
+};
+
+function createBirdAssets(): BirdAssets {
+  const featherMaterial = new THREE.MeshBasicMaterial({
     color: 0x9fcaf0, transparent: true, opacity: 0.34,
     side: THREE.DoubleSide, depthWrite: false,
   });
@@ -273,22 +283,18 @@ function createBird(index: number, x: number, y: number): Bird {
   const body = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 8), bodyMaterial);
   body.scale.set(10.5, 2.15, 1.5);
   body.position.x = 1;
-
   const breast = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 7), bodyMaterial);
   breast.scale.set(5.2, 2.2, 1.25);
   breast.position.set(5.2, 0, 0.25);
-
   const head = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 7), bodyMaterial);
   head.scale.set(2.5, 2.35, 1.3);
   head.position.set(10.3, 0.25, 0.2);
-
   const bill = new THREE.Mesh(new THREE.ConeGeometry(1.05, 5.2, 5), bodyMaterial);
   bill.rotation.z = -Math.PI / 2;
   bill.scale.set(0.55, 1, 0.55);
   bill.position.set(14, 0.1, 0.1);
 
-  root.add(new THREE.Mesh(mergeStaticMeshes([body, breast, head, bill]), bodyMaterial));
-
+  const bodyGeometry = mergeStaticMeshes([body, breast, head, bill]);
   const tailShape = new THREE.Shape();
   tailShape.moveTo(-7, -1);
   tailShape.lineTo(-21, -9);
@@ -296,15 +302,21 @@ function createBird(index: number, x: number, y: number): Bird {
   tailShape.lineTo(-22, 8);
   tailShape.lineTo(-7, 1);
   tailShape.closePath();
-  const tail = new THREE.Mesh(new THREE.ShapeGeometry(tailShape), darkMaterial);
-  root.add(tail);
+  const tailGeometry = new THREE.ShapeGeometry(tailShape);
+  return { featherMaterial, bodyMaterial, darkMaterial, bodyGeometry, tailGeometry };
+}
+
+function createBird(index: number, x: number, y: number, assets: BirdAssets): Bird {
+  const root = new THREE.Group();
+  root.add(new THREE.Mesh(assets.bodyGeometry, assets.bodyMaterial));
+  root.add(new THREE.Mesh(assets.tailGeometry, assets.darkMaterial));
 
   const leftWing = new THREE.Group();
   const rightWing = new THREE.Group();
   leftWing.position.set(-1, 1.1, 0);
   rightWing.position.set(-1, -1.1, 0);
-  const leftSurface = makeWing(1, feather);
-  const rightSurface = makeWing(-1, feather);
+  const leftSurface = makeWing(1, assets.featherMaterial);
+  const rightSurface = makeWing(-1, assets.featherMaterial);
   leftWing.add(leftSurface.mesh);
   rightWing.add(rightSurface.mesh);
   root.add(leftWing, rightWing);
@@ -348,9 +360,10 @@ export function initMurmuration(canvas: HTMLCanvasElement) {
   // a dead-flat camera made shoulder rotation look like a rapid flick.
   camera.position.set(0, -650, 775);
   camera.lookAt(0, 0, 0);
+  const birdAssets = createBirdAssets();
   const flock = Array.from({ length: 22 }, (_, i) =>
     createBird(i, window.innerWidth * 0.68 + (Math.random() - 0.5) * 250,
-      window.innerHeight * 0.34 + (Math.random() - 0.5) * 190));
+      window.innerHeight * 0.34 + (Math.random() - 0.5) * 190, birdAssets));
   flock.forEach((bird) => scene.add(bird.root));
 
   const pointer = { x: window.innerWidth * 0.72, y: window.innerHeight * 0.34, active: false, lastMove: 0 };
