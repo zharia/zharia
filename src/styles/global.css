@@ -832,13 +832,12 @@ h1, h2, h3, p { margin-top: 0; }
 /* ---------- slow atmospheric cloudscape ---------- */
 /* The cloud banks are part of the page background: no hit-testing, no
    extra runtime, and no competition with the foreground murmuration. */
-/* Keep page content above the atmospheric layer while the birds remain above both. */
-main,.site-footer,.murm-footer { position:relative;z-index:1; }
+/* The atmosphere overlays opaque section panels, while the birds and controls remain above it. */
 body::before,
 body::after {
   content:"";
   position:fixed;
-  z-index:0;
+  z-index:2;
   left:-30vw;
   width:160vw;
   height:108vh;
@@ -849,8 +848,8 @@ body::after {
 }
 body::before {
   top:-34vh;
-  opacity:.17;
-  filter:blur(34px) saturate(.72);
+  opacity:.31;
+  filter:blur(25px) saturate(.82);
   background-image:
     radial-gradient(ellipse 12% 12% at 13% 54%,rgba(151,190,224,.48) 0%,rgba(115,158,198,.22) 46%,transparent 78%),
     radial-gradient(ellipse 18% 17% at 22% 50%,rgba(153,190,220,.38) 0%,rgba(105,149,190,.18) 49%,transparent 80%),
@@ -863,8 +862,8 @@ body::before {
 body::after {
   top:24vh;
   left:-25vw;
-  opacity:.105;
-  filter:blur(46px) saturate(.68);
+  opacity:.21;
+  filter:blur(34px) saturate(.78);
   background-image:
     radial-gradient(ellipse 20% 17% at 10% 43%,rgba(110,154,194,.34) 0%,rgba(88,131,171,.14) 50%,transparent 82%),
     radial-gradient(ellipse 14% 14% at 26% 49%,rgba(169,201,228,.30) 0%,rgba(104,147,187,.14) 48%,transparent 80%),
@@ -885,8 +884,8 @@ body::after {
   100% { transform:translate3d(-7vw,.8vh,0) scale(1.035); }
 }
 @media (max-width:700px) {
-  body::before { opacity:.12;filter:blur(28px) saturate(.68); }
-  body::after { opacity:.075;filter:blur(36px) saturate(.64); }
+  body::before { opacity:.23;filter:blur(22px) saturate(.76); }
+  body::after { opacity:.15;filter:blur(30px) saturate(.72); }
 }
 @media (prefers-reduced-motion:reduce) {
   body::before,body::after { animation:none;transform:none; }
