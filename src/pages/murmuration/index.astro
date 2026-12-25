@@ -259,6 +259,7 @@ const description = 'A plain-language field note on the interactive murmuration:
     </footer>
   
     <script>
+      import('../../scripts/weather').then(({ initWeather }) => initWeather());
       const menu = document.querySelector('.menu-toggle');
       const nav = document.querySelector('.desktop-nav');
       menu?.addEventListener('click', () => {
