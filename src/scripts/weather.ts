@@ -50,7 +50,9 @@ export function initWeather() {
   const resize = () => {
     width = window.innerWidth;
     height = window.innerHeight;
-    pixelRatio = 1;
+    // Bound the backing store to 1920 px on its longest edge. At 4K this
+    // quarters the cleared pixel count while retaining CSS-space coordinates.
+    pixelRatio = Math.min(1, 1920 / Math.max(width, height));
     canvas.width = Math.round(width * pixelRatio);
     canvas.height = Math.round(height * pixelRatio);
     canvas.style.width = width + 'px';
@@ -79,7 +81,7 @@ export function initWeather() {
 
     context.clearRect(0, 0, width, height);
     context.globalCompositeOperation = 'screen';
-    context.lineWidth = 0.8;
+    context.lineWidth = 0.8 / pixelRatio;
     context.strokeStyle = `rgba(174,205,232,${0.095 * rainPulse})`;
     context.beginPath();
     for (const drop of drops) {
