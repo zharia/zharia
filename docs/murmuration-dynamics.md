@@ -29,3 +29,14 @@ Turn-triggered disturbances are separate from the background field. They inherit
 ## Tuning
 
 The principal controls are the anchor scales, amplitudes, wave numbers and angular speeds in `multiscale-flow.ts`, plus the wavelet contribution in `murmuration.ts`. Tune amplitudes before increasing packet count. If the flock begins to look choreographed, reduce broad-scale amplitude; if it becomes jittery, reduce the smallest-scale amplitudes and transient event strength.
+
+
+## Ambient weather
+
+The portfolio now has a shared, lightweight weather layer:
+
+- **Prevailing wind and gusts** are represented by a deterministic spatial-temporal field. The same field drives the subtle drift of rain and contributes a bounded force to each bird independently.
+- **Light rain** is rendered as a sparse set of moving, oblique particles. Density and visibility breathe gently rather than switching abruptly between weather presets.
+- **Atmospheric haze** uses a pair of broad, slowly moving gradients to soften the distance and connect the foreground birds with the cloud banks.
+
+The weather renderer is a separate 2D canvas, layered above the cloudscape and below the birds and page content. It caps device pixel ratio, bounds the particle count, pauses while the document is hidden, cleans up its animation frame and event listeners, and does not run when reduced motion is requested. It uses no external weather service: this is an authored ambient environment, not a representation of live Johannesburg conditions.
