@@ -31,28 +31,34 @@ Turn-triggered disturbances are separate from the background field. They inherit
 The principal controls are the anchor scales, amplitudes, wave numbers and angular speeds in `multiscale-flow.ts`, plus the wavelet contribution in `murmuration.ts`. Tune amplitudes before increasing packet count. If the flock begins to look choreographed, reduce broad-scale amplitude; if it becomes jittery, reduce the smallest-scale amplitudes and transient event strength.
 
 
-## Ambient environment and procedural weather
+## Ambient environment and evolving procedural weather
 
-The weather layer is an authored, procedural environment rather than a live forecast. It is shared by the landing page, project pages, case studies and the murmuration explainer.
+The shared weather layer is a continuously evolving visual environment, not a live forecast. It runs on the landing page, project pages, case studies and the murmuration explainer.
 
-### Independent solar and weather systems
+### Independent environmental systems
 
-- **Solar cycle** follows the visitor's browser-local clock. A restrained approximation places dawn near 06:00 and dusk near 18:00, with a moving sun glow, warm dawn/dusk tint, and a subdued moon and stars at night. This is an aesthetic local-time cycle, not astronomical ephemeris or location-aware sunrise/sunset calculation.
-- **Weather** is independent of the clock. Each page load samples a new initial state from clear, partly cloudy, overcast, haze, mist, rain, shower and rare storm conditions.
-- **Cloudscape** receives fresh animation phases, drift durations, initial density and evolving opacity on each load. Weather transitions alter cloud density and haze gradually rather than switching abruptly.
-- **Wind** starts with a page-local direction, phase and strength. The same evolving field moves rain and contributes a bounded environmental influence to the birds.
-- **Rain** is conditional, not continuous. Its intensity eases in and out, with bounded particle counts and a single batched canvas stroke.
-- **Rainbows** are eligible only after a wet period clears, during daylight and when cloud cover has reduced. They fade in and out rather than appearing as a permanent decoration.
-- **Storms** are rare; lightning is occasional and restrained. Mist and haze alter atmospheric diffusion without requiring additional particle systems.
+- **Solar cycle:** follows the visitor's browser-local clock. Dawn, daylight, dusk and night affect the position and intensity of the sun or moon glow, sky tint and the condition indicator. Sunrise and sunset are aesthetic approximations, not astronomical ephemeris or location-aware calculations.
+- **Weather progression:** each page load selects a random starting point in a repeating but varied sequence of clear, broken-cloud, overcast, rain, clearing, haze, shower and mist conditions. The sequence ensures that a long visit actually encounters materially different weather; wet conditions are followed by clearing rather than indefinite rain.
+- **Transitions:** a condition lasts approximately 78–118 seconds. Cloud cover, haze, wind and precipitation ease towards their new values instead of snapping. The progression is deliberately observable over a normal visit, not hidden behind multi-hour random intervals.
+- **Clouds:** each load receives independent cloud positions, scales, directions, speeds and animation phases. A compact cloud sprite is generated once and reused with a handful of canvas draw calls; the existing CSS cloud banks also respond to the changing cloud-cover value.
+- **Wind:** starts with a random page-local direction and strength, then evolves with gusts. The same field advects rain and contributes a bounded environmental influence to the birds.
+- **Rain and showers:** recur as part of the weather progression, with smoothly varying intensity and a bounded, batched particle system. Storms are occasional interruptions, followed by clearing.
+- **Rainbows:** may emerge after a wet phase clears, when daylight returns and cloud cover is sufficiently reduced. They fade rather than appearing as static decoration.
+- **Haze and mist:** alter the atmospheric veil and visibility; they do not rely on large particle populations.
 
 ### Per-load variation and continuity
 
-A fresh random state is generated for every full page load. It changes cloud phase, speed and density; initial weather; wind direction and strength; and the initial placement of rain particles. Conditions then persist for a bounded interval and transition over several minutes. This gives repeat visits a different opening atmosphere without turning the environment into frame-by-frame random noise.
+A fresh random state is generated on each full page load. It determines the starting weather phase, cloud placement and movement, wind direction and strength, and initial precipitation positions. The solar cycle remains tied to local time, so a reload at the same hour can produce different weather without inventing a different time of day.
 
-The solar phase remains tied to local time while the weather varies independently. Thus a reload at the same hour can produce different cloud and weather conditions without changing the time-of-day lighting. No geolocation permission or external weather API is used, and the display must not be interpreted as actual local meteorology.
+A small condition indicator reports the current weather and solar phase. This is intentional observability: the visitor can see that the environmental state is changing rather than having to infer it from subtle visual differences.
 
-The renderer is a separate 2D canvas beneath the birds and site header. It caps backing resolution at 1920 pixels on the longest edge, targets 30 fps, bounds the rain particle pool, pauses while the document is hidden, cleans up its animation frame and event listeners, and does not animate when reduced motion is requested.
+No geolocation permission or external weather API is used. The system is procedural atmosphere, not actual local meteorology.
 
+### Rendering and accessibility
+
+The weather canvas is independent of the bird renderer, targets 30 fps, caps backing resolution at 1920 pixels on the longest edge, batches rain into one stroke, and reuses a pre-rendered cloud sprite. It pauses while the document is hidden and removes its animation frame, listeners, canvas and condition indicator during cleanup.
+
+With reduced motion enabled, continuous movement is suppressed but the weather state still progresses at a low update rate. The environment therefore does not silently disappear or remain frozen merely because the visitor has requested reduced motion.
 
 ## Rendering and performance
 
