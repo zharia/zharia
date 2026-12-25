@@ -21,7 +21,6 @@ type Disturbance = {
   lifetime: number;
   scale: number;
   strength: number;
-  orientation: number;
   directionX: number;
   directionY: number;
 };
@@ -107,7 +106,6 @@ export class MultiscaleFlowField {
       x, y, vx: (vx / speed) * 24, vy: (vy / speed) * 24,
       age: 0, lifetime: 2.8, scale: 54 + intensity * 28,
       strength: Math.max(0.12, Math.min(intensity, 0.8)) * 0.42,
-      orientation: Math.atan2(vy, vx),
       directionX: vx / speed,
       directionY: vy / speed,
     });
