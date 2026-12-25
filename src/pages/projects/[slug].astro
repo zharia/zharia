@@ -155,6 +155,7 @@ const caseStudySlug = caseStudySlugs[slug];
     </main>
     <footer class="site-footer"><a class="footer-brand" href={base}>CP<span>.</span></a><span>© {new Date().getFullYear()} Craig Peacock</span><span>Independent thought. Coherent systems. Useful consequences.</span><a href={base}>HOME ↑</a></footer>
     <script>
+      import('../../scripts/weather').then(({ initWeather }) => initWeather());
       const header = document.querySelector('.site-header');
       const menu = document.querySelector('.menu-toggle');
       const nav = document.querySelector('.desktop-nav');
