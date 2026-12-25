@@ -40,3 +40,31 @@ The portfolio now has a shared, lightweight weather layer:
 - **Atmospheric haze** uses a pair of broad, slowly moving gradients to soften the distance and connect the foreground birds with the cloud banks.
 
 The weather renderer is a separate 2D canvas, layered above the cloudscape and page surfaces, but below the birds and site header. It caps device pixel ratio, bounds the particle count, pauses while the document is hidden, cleans up its animation frame and event listeners, and does not run when reduced motion is requested. It uses no external weather service: this is an authored ambient environment, not a representation of live Johannesburg conditions.
+
+
+## Rendering and performance
+
+A performance review removed avoidable per-frame work from both visual systems.
+
+### Bird scene
+
+- Feather geometry is baked into one buffer per wing instead of 34 individual feather meshes per bird.
+- The deforming wing membrane and its static feathers share one draw call per wing.
+- Body, breast, head and bill are merged into one static geometry; the body and tail geometries and materials are shared across all 22 birds.
+- Wing normals are not recalculated: every bird surface uses `MeshBasicMaterial`, so lighting normals have no visual effect.
+- Wing interpolation values and trigonometric samples are precomputed. Dynamic buffer updates are restricted to the deforming membrane vertices; static feather vertices are not re-uploaded.
+- Neighbour selection uses reusable fixed-size scratch arrays and squared distances. It no longer allocates candidate objects, sorts arrays or slices temporary lists every frame.
+- The scene is capped at 60 rendered frames per second and the renderer's pixel ratio is capped at 1.25. Multisampling is disabled for this decorative transparent overlay.
+
+The resulting bird scene has four mesh draw calls per bird (body, tail and two wings), rather than dozens of feather/body-part draws: 88 bird meshes for the 22-bird flock.
+
+### Weather layer
+
+- Rain is rendered at 30 fps; the bird scene retains its 60 fps budget.
+- All rain streaks are batched into one canvas path and one stroke per weather frame.
+- The rain population is bounded to 24–84 particles.
+- Rain uses one shared wind sample per frame instead of recalculating local trigonometric wind for every drop.
+- The weather canvas backing store is capped at 1920 pixels on its longest edge, and uses native resolution below that threshold.
+- The weather canvas no longer redraws haze gradients every frame. The existing CSS cloudscape supplies the atmospheric layer.
+
+These are structural performance improvements, not a claim of a measured frame-rate result on every device. The repository's deployment build verifies compilation; actual frame-time profiling still requires a browser on representative hardware.
