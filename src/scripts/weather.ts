@@ -1,48 +1,45 @@
 type WeatherVector = { x: number; y: number };
-type WeatherKind = 'clear' | 'partly-cloudy' | 'overcast' | 'haze' | 'mist' | 'rain' | 'shower' | 'storm';
+type WeatherKind = 'clear' | 'partly-cloudy' | 'overcast' | 'haze' | 'mist' | 'rain' | 'shower' | 'storm' | 'clearing';
 type RainDrop = { x: number; y: number; speed: number; length: number };
+type Cloud = { x: number; y: number; scale: number; speed: number; alpha: number };
 
-const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value));
+const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
-const randomBetween = (min: number, max: number) => min + Math.random() * (max - min);
+const randomBetween = (lo: number, hi: number) => lo + Math.random() * (hi - lo);
 
-let windDirection = randomBetween(-0.25, 0.25);
-let windStrength = 0.42;
-let windPhase = Math.random() * Math.PI * 2;
+let windDirection = 0;
+let windPhase = 0;
 let weatherWind = 0.42;
 
-// The flock samples the same evolving, page-local wind field as the weather.
 export function sampleWeatherWind(x: number, y: number, seconds: number): WeatherVector {
-  const direction = windDirection + 0.16 * Math.sin(seconds * 0.021 + windPhase);
-  const broadGust = 0.82 + 0.18 * Math.sin(seconds * 0.047 + x * 0.0011 + y * 0.0005 + windPhase);
-  const localGust = 0.12 * Math.sin(seconds * 0.13 + x * 0.004 - y * 0.0022);
-  const strength = weatherWind * (broadGust + localGust);
-  return {
-    x: Math.cos(direction) * strength,
-    y: Math.sin(direction) * strength + 0.035 * Math.sin(seconds * 0.08 + x * 0.002),
-  };
+  const direction = windDirection + 0.19 * Math.sin(seconds * 0.018 + windPhase);
+  const gust = 0.78 + 0.22 * Math.sin(seconds * 0.041 + x * 0.0008 + y * 0.0004 + windPhase);
+  const local = 0.11 * Math.sin(seconds * 0.11 + x * 0.003 - y * 0.002);
+  const strength = weatherWind * (gust + local);
+  return { x: Math.cos(direction) * strength, y: Math.sin(direction) * strength };
 }
 
 function solarConditions(now: Date) {
   const hour = now.getHours() + now.getMinutes() / 60 + now.getSeconds() / 3600;
-  // A deliberately gentle local-clock cycle: sunrise around 06:00, sunset around 18:00.
-  const daylight = clamp((hour - 5.25) / 1.35, 0, 1) * clamp((19.15 - hour) / 1.35, 0, 1);
-  const dawn = Math.exp(-Math.pow((hour - 6.1) / 1.25, 2));
-  const dusk = Math.exp(-Math.pow((hour - 18.0) / 1.35, 2));
-  const night = 1 - daylight;
-  const sunProgress = clamp((hour - 6) / 12, 0, 1);
-  return { hour, daylight, dawn, dusk, night, sunX: 0.08 + 0.84 * sunProgress, sunY: 0.70 - 0.47 * Math.sin(Math.PI * sunProgress) };
+  const daylight = clamp((hour - 5.1) / 1.25, 0, 1) * clamp((19.25 - hour) / 1.35, 0, 1);
+  const dawn = Math.exp(-Math.pow((hour - 6.15) / 1.35, 2));
+  const dusk = Math.exp(-Math.pow((hour - 18.1) / 1.45, 2));
+  const progress = clamp((hour - 6) / 12, 0, 1);
+  return {
+    daylight, dawn, dusk, night: 1 - daylight,
+    sunX: 0.06 + 0.88 * progress,
+    sunY: 0.68 - 0.46 * Math.sin(Math.PI * progress),
+  };
 }
 
 export function initWeather() {
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  // Pseudo-elements cannot be selected; randomise their CSS animation phase and density.
-  const cloudLoad = randomBetween(0.82, 1.18);
-  document.documentElement.style.setProperty('--cloud-load', cloudLoad.toFixed(3));
-  document.documentElement.style.setProperty('--cloud-phase-high', `${-Math.round(Math.random() * 100000)}ms`);
-  document.documentElement.style.setProperty('--cloud-phase-low', `${-Math.round(Math.random() * 100000)}ms`);
-  document.documentElement.style.setProperty('--cloud-speed-high', `${Math.round(randomBetween(68, 118))}s`);
-  document.documentElement.style.setProperty('--cloud-speed-low', `${Math.round(randomBetween(92, 154))}s`);
+  const root = document.documentElement;
+  const cloudLoad = randomBetween(0.88, 1.14);
+  root.style.setProperty('--cloud-phase-high', `${-Math.round(Math.random() * 120000)}ms`);
+  root.style.setProperty('--cloud-phase-low', `${-Math.round(Math.random() * 160000)}ms`);
+  root.style.setProperty('--cloud-speed-high', `${Math.round(randomBetween(52, 96))}s`);
+  root.style.setProperty('--cloud-speed-low', `${Math.round(randomBetween(78, 132))}s`);
   windDirection = randomBetween(-Math.PI, Math.PI);
   windPhase = Math.random() * Math.PI * 2;
   weatherWind = randomBetween(0.28, 0.62);
@@ -51,257 +48,278 @@ export function initWeather() {
   canvas.className = 'weather-field';
   canvas.setAttribute('aria-hidden', 'true');
   document.body.appendChild(canvas);
-  const context = canvas.getContext('2d', { alpha: true });
-  if (!context || reducedMotion) {
-    canvas.remove();
-    return () => {};
-  }
+  const ctx = canvas.getContext('2d', { alpha: true });
+  if (!ctx) { canvas.remove(); return () => {}; }
+
+  const status = document.createElement('div');
+  status.className = 'weather-status';
+  status.setAttribute('aria-live', 'off');
+  status.setAttribute('aria-label', 'Current decorative site atmosphere');
+  document.body.appendChild(status);
 
   let width = window.innerWidth;
   let height = window.innerHeight;
-  let pixelRatio = 1;
+  let ratio = 1;
   let drops: RainDrop[] = [];
+  let clouds: Cloud[] = [];
   let frame = 0;
-  let previousTime = 0;
+  let previous = 0;
+  let lastFrame = 0;
+  let lastStatus = 0;
   let visible = !document.hidden;
   let disposed = false;
-  let lastRender = 0;
-  let state: WeatherKind;
-  let stateRemaining = randomBetween(110, 240);
-  let rainIntensity = 0;
+  let elapsed = 0;
+  let stateTime = randomBetween(72, 105);
+  let transitionCount = 0;
+  let stateIndex = Math.floor(Math.random() * 12);
+  const cycle: WeatherKind[] = ['clear','partly-cloudy','overcast','rain','clearing','haze','partly-cloudy','shower','clearing','mist','clear','overcast'];
+  let state = cycle[stateIndex];
+  let rain = 0;
   let rainTarget = 0;
+  let cloud = 0.35;
+  let cloudTarget = 0.35;
+  let haze = 0.035;
+  let hazeTarget = 0.035;
   let windTarget = weatherWind;
-  let rainbowRemaining = 0;
+  let rainbow = 0;
   let rainbowEligible = false;
-  let lightningRemaining = 0;
-  let lightningFlash = 0;
-  let hazeStrength = randomBetween(0.025, 0.075);
-  let hazeTarget = hazeStrength;
-  let cloudAmount = 0.45;
-  let cloudTarget = 0.45;
-  let lastAtmosphereUpdate = 0;
-  let lastSolarPhase = '';
-  const choices: Array<[WeatherKind, number]> = [
-    ['clear', 25], ['partly-cloudy', 29], ['overcast', 15],
-    ['haze', 11], ['mist', 6], ['rain', 8], ['shower', 5], ['storm', 1],
-  ];
-  const chooseWeather = (exclude?: WeatherKind): WeatherKind => {
-    const pool = choices.filter(([kind]) => kind !== exclude);
-    const total = pool.reduce((sum, [, weight]) => sum + weight, 0);
-    let roll = Math.random() * total;
-    for (const [kind, weight] of pool) {
-      roll -= weight;
-      if (roll <= 0) return kind;
-    }
-    return 'partly-cloudy';
-  };
-  state = chooseWeather();
-  const setWeatherTargets = () => {
-    const settings: Record<WeatherKind, { rain: number; wind: number; clouds: number; haze: number }> = {
-      clear: { rain: 0, wind: 0.34, clouds: 0.12, haze: 0.025 },
-      'partly-cloudy': { rain: 0, wind: 0.43, clouds: 0.43, haze: 0.04 },
-      overcast: { rain: 0, wind: 0.52, clouds: 0.88, haze: 0.07 },
-      haze: { rain: 0, wind: 0.24, clouds: 0.2, haze: 0.24 },
-      mist: { rain: 0, wind: 0.16, clouds: 0.34, haze: 0.31 },
-      rain: { rain: 0.52, wind: 0.67, clouds: 0.82, haze: 0.11 },
-      shower: { rain: 0.82, wind: 0.78, clouds: 0.76, haze: 0.08 },
-      storm: { rain: 1, wind: 1.0, clouds: 0.98, haze: 0.16 },
-    };
-    const target = settings[state];
-    rainTarget = target.rain;
-    windTarget = target.wind * randomBetween(0.84, 1.18);
-    cloudTarget = target.clouds;
-    hazeTarget = target.haze;
-  };
-  setWeatherTargets();
+  let lightning = 0;
+  let lightningWait = randomBetween(6, 12);
+  let lastPhase = '';
 
-  const makeDrop = (randomY = false): RainDrop => ({
+  const settings: Record<WeatherKind, { rain: number; cloud: number; haze: number; wind: number; label: string }> = {
+    clear: { rain: 0, cloud: 0.10, haze: 0.015, wind: 0.28, label: 'CLEAR SKIES' },
+    'partly-cloudy': { rain: 0, cloud: 0.38, haze: 0.035, wind: 0.40, label: 'PARTLY CLOUDY' },
+    overcast: { rain: 0, cloud: 0.88, haze: 0.075, wind: 0.54, label: 'OVERCAST' },
+    haze: { rain: 0, cloud: 0.22, haze: 0.23, wind: 0.22, label: 'HAZY' },
+    mist: { rain: 0, cloud: 0.32, haze: 0.31, wind: 0.15, label: 'MIST' },
+    rain: { rain: 0.76, cloud: 0.86, haze: 0.13, wind: 0.68, label: 'RAIN' },
+    shower: { rain: 1, cloud: 0.78, haze: 0.10, wind: 0.82, label: 'PASSING SHOWER' },
+    storm: { rain: 1, cloud: 1, haze: 0.19, wind: 1, label: 'THUNDERSTORM' },
+    clearing: { rain: 0.08, cloud: 0.28, haze: 0.045, wind: 0.36, label: 'CLEARING' },
+  };
+
+  const applyState = (next: WeatherKind) => {
+    const wasWet = rain > 0.24 || rainTarget > 0.24;
+    state = next;
+    const cfg = settings[state];
+    rainTarget = cfg.rain;
+    cloudTarget = cfg.cloud;
+    hazeTarget = cfg.haze;
+    windTarget = cfg.wind * randomBetween(0.86, 1.18);
+    if (wasWet && rainTarget < 0.12 && Math.random() < 0.82) rainbowEligible = true;
+    if (state === 'storm') lightningWait = randomBetween(4, 9);
+    root.dataset.weather = state;
+  };
+  applyState(state);
+
+  // A compact, pre-rendered cloud sprite keeps the per-frame cost to a few drawImage calls.
+  const cloudSprite = document.createElement('canvas');
+  cloudSprite.width = 520;
+  cloudSprite.height = 190;
+  const cloudCtx = cloudSprite.getContext('2d');
+  if (cloudCtx) {
+    const puffs = [
+      [75,118,72,42],[130,91,80,58],[205,112,90,55],[276,83,88,62],
+      [355,112,96,54],[425,124,70,42],[235,143,170,34],
+    ];
+    for (const [x,y,rx,ry] of puffs) {
+      const g = cloudCtx.createRadialGradient(x,y,ry*0.08,x,y,Math.max(rx,ry));
+      g.addColorStop(0,'rgba(213,229,243,.60)');
+      g.addColorStop(.48,'rgba(174,199,221,.34)');
+      g.addColorStop(1,'rgba(142,174,203,0)');
+      cloudCtx.fillStyle = g;
+      cloudCtx.beginPath();
+      cloudCtx.ellipse(x,y,rx,ry,0,0,Math.PI*2);
+      cloudCtx.fill();
+    }
+  }
+
+  const makeDrop = (anywhere = false): RainDrop => ({
     x: Math.random() * width,
-    y: randomY ? Math.random() * height : -24 - Math.random() * 100,
-    speed: randomBetween(270, 520),
-    length: randomBetween(8, 21),
+    y: anywhere ? Math.random() * height : -randomBetween(20, 180),
+    speed: randomBetween(340, 610),
+    length: randomBetween(12, 25),
   });
   const resize = () => {
     width = window.innerWidth;
     height = window.innerHeight;
-    pixelRatio = Math.min(1, 1920 / Math.max(width, height));
-    canvas.width = Math.round(width * pixelRatio);
-    canvas.height = Math.round(height * pixelRatio);
+    ratio = Math.min(1, 1920 / Math.max(width, height));
+    canvas.width = Math.round(width * ratio);
+    canvas.height = Math.round(height * ratio);
     canvas.style.width = width + 'px';
     canvas.style.height = height + 'px';
-    context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
-    drops = Array.from({ length: 84 }, () => makeDrop(true));
+    ctx.setTransform(ratio,0,0,ratio,0,0);
+    drops = Array.from({length:120}, () => makeDrop(true));
+    clouds = Array.from({length:7}, (_,i) => ({
+      x: randomBetween(-width * 0.5,width * 1.1),
+      y: height * (0.05 + (i % 4) * 0.105) + randomBetween(-24,24),
+      scale: randomBetween(0.62,1.5),
+      speed: randomBetween(5,19) * (Math.random() < 0.5 ? -1 : 1),
+      alpha: randomBetween(0.45,0.9),
+    }));
   };
 
-  const drawSun = (solar: ReturnType<typeof solarConditions>) => {
-    const daylight = solar.daylight;
-    if (daylight < 0.02) return;
-    const x = width * solar.sunX;
-    const y = height * solar.sunY;
-    const glow = context.createRadialGradient(x, y, 2, x, y, Math.max(width, height) * 0.31);
-    glow.addColorStop(0, `rgba(255,220,163,${0.10 * daylight * (1 - cloudAmount * 0.58)})`);
-    glow.addColorStop(0.28, `rgba(255,194,132,${0.045 * daylight})`);
-    glow.addColorStop(1, 'rgba(255,194,132,0)');
-    context.fillStyle = glow;
-    context.fillRect(0, 0, width, height);
-    context.beginPath();
-    context.arc(x, y, 8 + 10 * daylight, 0, Math.PI * 2);
-    context.fillStyle = `rgba(255,231,190,${0.12 * daylight * (1 - cloudAmount * 0.7)})`;
-    context.fill();
+  const drawSky = (solar: ReturnType<typeof solarConditions>) => {
+    const cfg = settings[state];
+    const sky = ctx.createLinearGradient(0,0,0,height);
+    const warmth = Math.max(solar.dawn,solar.dusk);
+    const dark = state === 'storm' ? 0.23 : state === 'overcast' ? 0.12 : 0;
+    sky.addColorStop(0, `rgba(${solar.night > .6 ? '13,28,52' : warmth > .16 ? '255,167,111' : '115,164,207'},${0.10 + cloud * 0.12 + dark})`);
+    sky.addColorStop(.55, `rgba(105,145,183,${0.025 + haze * .24 + dark * .5})`);
+    sky.addColorStop(1, `rgba(40,72,101,${0.018 + haze * .18})`);
+    ctx.fillStyle = sky;
+    ctx.fillRect(0,0,width,height);
+
+    if (solar.daylight > .015) {
+      const sx = width * solar.sunX, sy = height * solar.sunY;
+      const glow = ctx.createRadialGradient(sx,sy,2,sx,sy,Math.max(width,height)*.42);
+      const sunAlpha = solar.daylight * (1 - cloud * .66);
+      glow.addColorStop(0,`rgba(255,226,178,${.20 * sunAlpha})`);
+      glow.addColorStop(.22,`rgba(255,195,139,${.09 * solar.daylight})`);
+      glow.addColorStop(1,'rgba(255,195,139,0)');
+      ctx.fillStyle = glow;
+      ctx.fillRect(0,0,width,height);
+      ctx.beginPath();
+      ctx.arc(sx,sy,9 + 8 * solar.daylight,0,Math.PI*2);
+      ctx.fillStyle = `rgba(255,238,205,${.42 * sunAlpha})`;
+      ctx.fill();
+    } else {
+      const mx = width*.78, my = height*.18;
+      const moon = ctx.createRadialGradient(mx,my,2,mx,my,100);
+      moon.addColorStop(0,'rgba(191,216,249,.13)');
+      moon.addColorStop(1,'rgba(191,216,249,0)');
+      ctx.fillStyle = moon;
+      ctx.fillRect(mx-100,my-100,200,200);
+      ctx.beginPath(); ctx.arc(mx,my,8,0,Math.PI*2);
+      ctx.fillStyle='rgba(221,235,255,.42)'; ctx.fill();
+    }
+
+    if (cloudCtx && cloud > .025) {
+      for (const c of clouds) {
+        const alpha = clamp(cloud * c.alpha * (state === 'storm' ? 1.15 : 0.82),0,.78);
+        ctx.globalAlpha = alpha;
+        ctx.drawImage(cloudSprite,c.x,c.y,520*c.scale,190*c.scale);
+      }
+      ctx.globalAlpha = 1;
+    }
+  };
+
+  const drawRain = (dt: number) => {
+    if (rain < .025) return;
+    const wind = sampleWeatherWind(0,0,elapsed);
+    const count = Math.round(120 * rain);
+    ctx.beginPath();
+    ctx.lineWidth = 1.05;
+    ctx.strokeStyle = `rgba(193,220,244,${.24 * rain})`;
+    for (let i=0;i<count;i++) {
+      const d=drops[i];
+      const dx=(42 + wind.x*115)*dt;
+      ctx.moveTo(d.x,d.y);
+      ctx.lineTo(d.x+dx-3,d.y+d.length);
+      if (!reducedMotion) { d.x += dx; d.y += d.speed*dt; }
+      if (d.y>height+35 || d.x < -45 || d.x > width+45) {
+        d.x=Math.random()*width; d.y=-randomBetween(20,160);
+      }
+    }
+    ctx.stroke();
   };
 
   const drawRainbow = () => {
-    if (rainbowRemaining <= 0) return;
-    const cx = width * 0.5;
-    const cy = height * 0.91;
-    const radius = Math.min(width * 0.46, height * 0.62);
-    const fade = clamp(Math.min(rainbowRemaining / 9, (48 - rainbowRemaining) / 8, 1), 0, 1);
-    const colours = ['rgba(255,90,90,.16)','rgba(255,174,76,.15)','rgba(255,231,113,.14)','rgba(100,220,150,.13)','rgba(91,174,255,.14)','rgba(151,119,255,.13)'];
-    for (let i = 0; i < colours.length; i++) {
-      context.beginPath();
-      context.arc(cx, cy, radius - i * 7, Math.PI, Math.PI * 2);
-      context.strokeStyle = colours[i].replace(/,([0-9.]+)\)/, (_, alpha) => `,${Number(alpha) * fade})`);
-      context.lineWidth = 5;
-      context.stroke();
-    }
+    if (rainbow <= 0) return;
+    const cx=width*.5, cy=height*.92, radius=Math.min(width*.47,height*.66);
+    const fade=clamp(Math.min(rainbow/10,(48-rainbow)/9,1),0,1);
+    const bands=['rgba(255,83,83,.24)','rgba(255,171,70,.22)','rgba(255,229,92,.20)','rgba(91,207,135,.19)','rgba(76,157,255,.20)','rgba(151,108,255,.19)'];
+    bands.forEach((colour,i)=>{
+      ctx.beginPath(); ctx.arc(cx,cy,radius-i*7,Math.PI,Math.PI*2);
+      ctx.strokeStyle=colour.replace(/,([0-9.]+)\)/,(_,a)=>`,${Number(a)*fade})`);
+      ctx.lineWidth=6; ctx.stroke();
+    });
   };
 
-  const onResize = () => resize();
+  const updateStatus = (solar: ReturnType<typeof solarConditions>) => {
+    const phase = solar.night > .72 ? 'NIGHT' : solar.dawn > .34 ? 'DAWN' : solar.dusk > .34 ? 'DUSK' : solar.daylight < .12 ? 'TWILIGHT' : 'DAYLIGHT';
+    const cfg = settings[state];
+    const text = `${cfg.label}  ·  ${phase}`;
+    if (status.textContent !== text) status.textContent = text;
+    if (solar.night > .72) status.dataset.phase='night';
+    else if (solar.dawn > .34 || solar.dusk > .34) status.dataset.phase='golden';
+    else status.dataset.phase='day';
+  };
+
   const draw = (now: number) => {
-    frame = 0;
+    frame=0;
     if (disposed || !visible) return;
-    if (now - lastRender < 1000 / 30 - 1) {
-      frame = requestAnimationFrame(draw);
-      return;
-    }
-    const dt = Math.min((now - (previousTime || now)) / 1000, 0.05);
-    previousTime = now;
-    lastRender = now;
-    const seconds = now / 1000;
-    stateRemaining -= dt;
-    if (stateRemaining <= 0) {
-      const wasWet = rainIntensity > 0.2;
-      state = chooseWeather(state);
-      stateRemaining = randomBetween(150, 360);
-      setWeatherTargets();
-      if (wasWet && rainTarget < 0.1 && Math.random() < 0.58) rainbowEligible = true;
-      if (state === 'storm') lightningRemaining = randomBetween(5, 13);
-    }
-    rainIntensity = lerp(rainIntensity, rainTarget, 1 - Math.exp(-dt * 0.24));
-    weatherWind = lerp(weatherWind, windTarget, 1 - Math.exp(-dt * 0.12));
-    cloudAmount = lerp(cloudAmount, cloudTarget, 1 - Math.exp(-dt * 0.08));
-    hazeStrength = lerp(hazeStrength, hazeTarget, 1 - Math.exp(-dt * 0.08));
-    if (now - lastAtmosphereUpdate > 1800) {
-      document.documentElement.style.setProperty('--cloud-opacity-high', ((0.10 + cloudAmount * 0.27) * cloudLoad).toFixed(3));
-      document.documentElement.style.setProperty('--cloud-opacity-low', ((0.08 + cloudAmount * 0.20) * cloudLoad).toFixed(3));
-      lastAtmosphereUpdate = now;
-    }
-    const solar = solarConditions(new Date());
-    const phase = solar.night > 0.8 ? 'night' : solar.dawn > 0.35 ? 'dawn' : solar.dusk > 0.35 ? 'dusk' : 'day';
-    if (phase !== lastSolarPhase) {
-      document.documentElement.dataset.solarPhase = phase;
-      lastSolarPhase = phase;
-    }
-    context.clearRect(0, 0, width, height);
-    // The weather layer adds a single low-cost atmospheric tint, not a full-screen simulation.
-    if (solar.night > 0.55) {
-      context.fillStyle = `rgba(10,24,48,${0.018 * solar.night})`;
-      context.fillRect(0, 0, width, height);
-    } else if (solar.dawn > 0.08 || solar.dusk > 0.08) {
-      context.fillStyle = `rgba(255,158,105,${0.018 * Math.max(solar.dawn, solar.dusk)})`;
-      context.fillRect(0, 0, width, height);
-    }
-    drawSun(solar);
-    if (solar.night > 0.35) {
-      const nightAlpha = solar.night * 0.34;
-      const moonX = width * 0.78;
-      const moonY = height * 0.19;
-      const moonGlow = context.createRadialGradient(moonX, moonY, 2, moonX, moonY, 82);
-      moonGlow.addColorStop(0, `rgba(183,211,245,${0.09 * nightAlpha})`);
-      moonGlow.addColorStop(1, 'rgba(183,211,245,0)');
-      context.fillStyle = moonGlow;
-      context.fillRect(moonX - 82, moonY - 82, 164, 164);
-      context.beginPath();
-      context.arc(moonX, moonY, 7, 0, Math.PI * 2);
-      context.fillStyle = `rgba(218,232,255,${0.42 * nightAlpha})`;
-      context.fill();
-      for (let i = 0; i < 22; i++) {
-        const sx = ((i * 137.5 + 41) % 997) / 997 * width;
-        const sy = ((i * 83.7 + 17) % 503) / 503 * height * 0.62;
-        context.fillStyle = `rgba(220,235,255,${(0.12 + (i % 4) * 0.035) * nightAlpha})`;
-        context.fillRect(sx, sy, 1.2, 1.2);
-      }
+    const fpsLimit = reducedMotion ? 2 : 30;
+    if (now-lastFrame < 1000/fpsLimit-1) { frame=requestAnimationFrame(draw); return; }
+    const dt=Math.min((now-(previous||now))/1000,.05);
+    previous=now; lastFrame=now; elapsed+=dt;
+    stateTime-=dt;
+    if (stateTime<=0) {
+      const wasStorm=state==='storm';
+      stateIndex=(stateIndex+1)%cycle.length;
+      transitionCount++;
+      let next=cycle[stateIndex];
+      // Rare storms may interrupt a wet spell; the following phase always clears.
+      if (transitionCount%6===0 && (next==='rain'||next==='shower') && Math.random()<.18) next='storm';
+      applyState(next);
+      stateTime=randomBetween(78,118);
+      if (wasStorm && state!=='clearing') applyState('clearing');
     }
 
-    if (hazeStrength > 0.02) {
-      context.fillStyle = `rgba(157,184,207,${hazeStrength * (0.6 + 0.4 * Math.sin(seconds * 0.018))})`;
-      context.fillRect(0, height * 0.58, width, height * 0.42);
+    rain=lerp(rain,rainTarget,1-Math.exp(-dt*.34));
+    cloud=lerp(cloud,cloudTarget,1-Math.exp(-dt*.105));
+    haze=lerp(haze,hazeTarget,1-Math.exp(-dt*.085));
+    weatherWind=lerp(weatherWind,windTarget,1-Math.exp(-dt*.12));
+    const solar=solarConditions(new Date());
+    const phase=solar.night>.72?'night':solar.dawn>.34?'dawn':solar.dusk>.34?'dusk':'day';
+    if (phase!==lastPhase) { root.dataset.solarPhase=phase; lastPhase=phase; }
+    root.style.setProperty('--cloud-opacity-high',String((.08+cloud*.48)*cloudLoad));
+    root.style.setProperty('--cloud-opacity-low',String((.06+cloud*.36)*cloudLoad));
+
+    ctx.clearRect(0,0,width,height);
+    drawSky(solar);
+    if (haze>.04) {
+      const mist=ctx.createLinearGradient(0,height*.42,0,height);
+      mist.addColorStop(0,'rgba(173,199,220,0)');
+      mist.addColorStop(1,`rgba(173,199,220,${haze*.34})`);
+      ctx.fillStyle=mist; ctx.fillRect(0,height*.42,width,height*.58);
+    }
+    drawRain(dt);
+
+    if (state==='storm') {
+      lightningWait-=dt;
+      if (lightningWait<=0) { lightning=Math.random()*.28+.13; lightningWait=randomBetween(7,14); }
+    }
+    if (lightning>0) {
+      ctx.fillStyle=`rgba(218,234,255,${lightning})`;
+      ctx.fillRect(0,0,width,height);
+      lightning=Math.max(0,lightning-dt*1.7);
     }
 
-    const wind = sampleWeatherWind(0, 0, seconds);
-    if (rainIntensity > 0.025) {
-      context.globalCompositeOperation = 'screen';
-      context.lineWidth = 0.8 / pixelRatio;
-      context.strokeStyle = `rgba(174,205,232,${0.095 * rainIntensity})`;
-      context.beginPath();
-      const count = Math.round(84 * rainIntensity);
-      for (let i = 0; i < count; i++) {
-        const drop = drops[i];
-        const driftX = (58 + wind.x * 92) * dt;
-        context.moveTo(drop.x, drop.y);
-        context.lineTo(drop.x + driftX - 2, drop.y + drop.length);
-        drop.x += driftX + wind.x * 12 * dt;
-        drop.y += drop.speed * dt;
-        if (drop.y > height + 30 || drop.x < -40 || drop.x > width + 40) {
-          drop.x = Math.random() * width;
-          drop.y = -24 - Math.random() * 100;
-        }
-      }
-      context.stroke();
-      context.globalCompositeOperation = 'source-over';
+    if (rainbowEligible && solar.daylight>.18 && rain<.10 && cloud<.66 && Math.random()<.018) {
+      rainbow=48; rainbowEligible=false;
     }
+    if (rainbow>0) { rainbow-=dt; drawRainbow(); }
 
-    if (rainbowEligible && solar.daylight > 0.2 && rainIntensity < 0.08 && cloudAmount < 0.75 && Math.random() < 0.012) {
-      rainbowRemaining = 48;
-      rainbowEligible = false;
-    }
-    if (rainbowRemaining > 0) {
-      rainbowRemaining -= dt;
-      drawRainbow();
-    }
-    if (state === 'storm') {
-      lightningRemaining -= dt;
-      if (lightningRemaining <= 0) {
-        lightningFlash = randomBetween(0.08, 0.2);
-        lightningRemaining = randomBetween(7, 18);
-      }
-    }
-    if (lightningFlash > 0) {
-      context.fillStyle = `rgba(207,225,255,${lightningFlash})`;
-      context.fillRect(0, 0, width, height);
-      lightningFlash = Math.max(0, lightningFlash - dt * 1.8);
-    }
-    frame = requestAnimationFrame(draw);
+    if (now-lastStatus>800) { updateStatus(solar); lastStatus=now; }
+    frame=requestAnimationFrame(draw);
   };
 
-  const onVisibility = () => {
-    visible = !document.hidden;
-    if (visible && !frame && !disposed) {
-      previousTime = 0;
-      lastRender = 0;
-      frame = requestAnimationFrame(draw);
-    }
+  const onResize=()=>resize();
+  const onVisibility=()=>{
+    visible=!document.hidden;
+    if (visible && !frame && !disposed) { previous=0; lastFrame=0; frame=requestAnimationFrame(draw); }
   };
-
   resize();
-  window.addEventListener('resize', onResize, { passive: true });
-  document.addEventListener('visibilitychange', onVisibility);
-  if (visible) frame = requestAnimationFrame(draw);
-  return () => {
-    disposed = true;
-    cancelAnimationFrame(frame);
-    window.removeEventListener('resize', onResize);
-    document.removeEventListener('visibilitychange', onVisibility);
-    canvas.remove();
+  window.addEventListener('resize',onResize,{passive:true});
+  document.addEventListener('visibilitychange',onVisibility);
+  if (visible) frame=requestAnimationFrame(draw);
+  return ()=>{
+    disposed=true; cancelAnimationFrame(frame);
+    window.removeEventListener('resize',onResize);
+    document.removeEventListener('visibilitychange',onVisibility);
+    canvas.remove(); status.remove();
+    delete root.dataset.weather;
   };
 }
