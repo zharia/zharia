@@ -34,6 +34,13 @@ type WingSurface = {
 };
 
 const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value));
+const WING_SPAN_SEGMENTS = 32;
+const WING_CHORD_SEGMENTS = 12;
+const WING_SPAN_U = Float32Array.from({ length: WING_SPAN_SEGMENTS + 1 }, (_, i) => i / WING_SPAN_SEGMENTS);
+const WING_SPAN_SIN = Float32Array.from(WING_SPAN_U, (u) => Math.sin(Math.PI * u));
+const WING_CHORD_V = Float32Array.from({ length: WING_CHORD_SEGMENTS + 1 }, (_, i) => i / WING_CHORD_SEGMENTS);
+const WING_CHORD_SIN = Float32Array.from(WING_CHORD_V, (v) => Math.sin(Math.PI * v));
+
 const wrapAngle = (angle: number) => {
   while (angle > Math.PI) angle -= Math.PI * 2;
   while (angle < -Math.PI) angle += Math.PI * 2;
@@ -137,8 +144,8 @@ function makeFeatherFan(side: 1 | -1, material: THREE.Material) {
 function makeWing(side: 1 | -1, material: THREE.Material): WingSurface {
   // Oehme–Kitzler avian chord distribution: near-constant inner wing,
   // tapering smoothly through the hand to the primary-feather tips.
-  const spanSegments = 32;
-  const chordSegments = 12;
+  const spanSegments = WING_SPAN_SEGMENTS;
+  const chordSegments = WING_CHORD_SEGMENTS;
   const positions = new Float32Array((spanSegments + 1) * (chordSegments + 1) * 3);
   const indices: number[] = [];
   const flex = new Float32Array(spanSegments + 1);
@@ -149,16 +156,16 @@ function makeWing(side: 1 | -1, material: THREE.Material): WingSurface {
   const leadingEdge = (u: number) => 4 - 8 * u - 5 * u * u;
 
   for (let span = 0; span <= spanSegments; span++) {
-    const u = span / spanSegments;
+    const u = WING_SPAN_U[span];
     const chordLength = 20 * profile(u);
     const leading = leadingEdge(u);
     const trailing = leading - chordLength;
     for (let chord = 0; chord <= chordSegments; chord++) {
-      const v = chord / chordSegments;
+      const v = WING_CHORD_V[chord];
       const index = (span * (chordSegments + 1) + chord) * 3;
       positions[index] = leading + (trailing - leading) * v;
       positions[index + 1] = side * 36 * u;
-      positions[index + 2] = Math.sin(Math.PI * v) * Math.sin(Math.PI * u) * 0.8;
+      positions[index + 2] = WING_CHORD_SIN[chord] * WING_SPAN_SIN[span] * 0.8;
     }
   }
 
@@ -213,7 +220,7 @@ function deformWing(
   // Each span station is a damped spring. The tip follows the shoulder stroke
   // with increasing phase lag and elastic deflection under load.
   for (let span = 0; span <= spanSegments; span++) {
-    const u = span / spanSegments;
+    const u = WING_SPAN_U[span];
     const target = u * u * (
       Math.sin(phase - u * 0.72) * (0.16 + speedFactor * 0.035)
       - Math.sin(phase) * 0.08
@@ -232,9 +239,9 @@ function deformWing(
     const leading = 4 - 8 * u - 5 * u * u;
     const trailing = leading - 20 * (u <= 0.5 ? 1 : 4 * u * (1 - u));
     for (let chord = 0; chord <= chordSegments; chord++) {
-      const v = chord / chordSegments;
+      const v = WING_CHORD_V[chord];
       const index = (span * (chordSegments + 1) + chord) * 3;
-      const camber = Math.sin(Math.PI * v) * Math.sin(Math.PI * u) * (0.8 + speedFactor * 0.12);
+      const camber = WING_CHORD_SIN[chord] * WING_SPAN_SIN[span] * (0.8 + speedFactor * 0.12);
       positions[index] = leading + (trailing - leading) * v + flex[span] * u * 0.35 * (v - 0.35);
       // The hand wing tucks and sweeps back on recovery; the primaries lag
       // the arm rather than behaving as a rigid paddle.
@@ -557,7 +564,6 @@ export function initMurmuration(canvas: HTMLCanvasElement) {
       bird.root.scale.setScalar(bird.scale * (0.96 + Math.sin(now * 0.001 + bird.phase) * 0.025));
     });
 
-    const opacity = pointer.active && !idle ? 0.86 : 0.62;
     renderer.render(scene, camera);
     animationFrame = requestAnimationFrame(draw);
   };
