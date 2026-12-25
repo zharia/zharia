@@ -32,7 +32,7 @@ export function initWeather() {
   canvas.setAttribute('aria-hidden', 'true');
   document.body.appendChild(canvas);
 
-  const context = canvas.getContext('2d', { alpha: true, desynchronized: true });
+  const context = canvas.getContext('2d', { alpha: true });
   if (!context) {
     canvas.remove();
     return () => {};
