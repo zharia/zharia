@@ -31,15 +31,27 @@ Turn-triggered disturbances are separate from the background field. They inherit
 The principal controls are the anchor scales, amplitudes, wave numbers and angular speeds in `multiscale-flow.ts`, plus the wavelet contribution in `murmuration.ts`. Tune amplitudes before increasing packet count. If the flock begins to look choreographed, reduce broad-scale amplitude; if it becomes jittery, reduce the smallest-scale amplitudes and transient event strength.
 
 
-## Ambient weather
+## Ambient environment and procedural weather
 
-The portfolio now has a shared, lightweight weather layer:
+The weather layer is an authored, procedural environment rather than a live forecast. It is shared by the landing page, project pages, case studies and the murmuration explainer.
 
-- **Prevailing wind and gusts** are represented by a deterministic spatial-temporal field. The same field drives the subtle drift of rain and contributes a bounded force to each bird independently.
-- **Light rain** is rendered as a sparse set of moving, oblique particles. Density and visibility breathe gently rather than switching abruptly between weather presets.
-- **Atmospheric haze** uses a pair of broad, slowly moving gradients to soften the distance and connect the foreground birds with the cloud banks.
+### Independent solar and weather systems
 
-The weather renderer is a separate 2D canvas, layered above the cloudscape and page surfaces, but below the birds and site header. It caps device pixel ratio, bounds the particle count, pauses while the document is hidden, cleans up its animation frame and event listeners, and does not run when reduced motion is requested. It uses no external weather service: this is an authored ambient environment, not a representation of live Johannesburg conditions.
+- **Solar cycle** follows the visitor's browser-local clock. A restrained approximation places dawn near 06:00 and dusk near 18:00, with a moving sun glow, warm dawn/dusk tint, and a subdued moon and stars at night. This is an aesthetic local-time cycle, not astronomical ephemeris or location-aware sunrise/sunset calculation.
+- **Weather** is independent of the clock. Each page load samples a new initial state from clear, partly cloudy, overcast, haze, mist, rain, shower and rare storm conditions.
+- **Cloudscape** receives fresh animation phases, drift durations, initial density and evolving opacity on each load. Weather transitions alter cloud density and haze gradually rather than switching abruptly.
+- **Wind** starts with a page-local direction, phase and strength. The same evolving field moves rain and contributes a bounded environmental influence to the birds.
+- **Rain** is conditional, not continuous. Its intensity eases in and out, with bounded particle counts and a single batched canvas stroke.
+- **Rainbows** are eligible only after a wet period clears, during daylight and when cloud cover has reduced. They fade in and out rather than appearing as a permanent decoration.
+- **Storms** are rare; lightning is occasional and restrained. Mist and haze alter atmospheric diffusion without requiring additional particle systems.
+
+### Per-load variation and continuity
+
+A fresh random state is generated for every full page load. It changes cloud phase, speed and density; initial weather; wind direction and strength; and the initial placement of rain particles. Conditions then persist for a bounded interval and transition over several minutes. This gives repeat visits a different opening atmosphere without turning the environment into frame-by-frame random noise.
+
+The solar phase remains tied to local time while the weather varies independently. Thus a reload at the same hour can produce different cloud and weather conditions without changing the time-of-day lighting. No geolocation permission or external weather API is used, and the display must not be interpreted as actual local meteorology.
+
+The renderer is a separate 2D canvas beneath the birds and site header. It caps backing resolution at 1920 pixels on the longest edge, targets 30 fps, bounds the rain particle pool, pauses while the document is hidden, cleans up its animation frame and event listeners, and does not animate when reduced motion is requested.
 
 
 ## Rendering and performance
